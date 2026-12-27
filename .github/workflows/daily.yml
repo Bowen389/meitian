@@ -1,0 +1,55 @@
+name: 机构净买三版日报
+on:
+  schedule:
+    # 北京 17:10 / 17:30 / 18:00 / 21:00 和次日 08:30
+    - cron: '10,30 9 * * 1-5'
+    - cron: '0 10,13 * * 1-5'
+    - cron: '30 0 * * 2-6'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['*.py', 'tests/**', 'requirements.txt', '.github/workflows/daily.yml']
+permissions:
+  contents: write
+concurrency:
+  group: meitian-daily
+  cancel-in-progress: false
+jobs:
+  report:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: 安装依赖与规则测试
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+      - name: 校验已发布的三版日报和交易日历
+        if: github.event_name == 'push'
+        run: python daily.py --check
+      - uses: actions/cache@v4
+        if: github.event_name != 'push'
+        with:
+          path: .data
+          key: mt-bars-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: mt-bars-v1-
+      - name: 盘后扫描与独立模拟
+        id: daily
+        if: github.event_name != 'push'
+        run: python daily.py
+      - name: 发布日报或数据待核验提示
+        if: always() && (steps.daily.outcome == 'success' || steps.daily.outcome == 'failure')
+        run: |
+          git add -- README.md reports/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "更新机构净买三版日报与模拟快照"
+          git push origin HEAD:main
