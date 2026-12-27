@@ -34,6 +34,9 @@ jobs:
       - name: 校验已发布的三版日报和交易日历
         if: github.event_name == 'push'
         run: python daily.py --check
+      - name: 独立复核龙虎榜与日线数据源（只读）
+        if: github.event_name == 'push'
+        run: python check_source.py
       - uses: actions/cache@v4
         if: github.event_name != 'push'
         with:
