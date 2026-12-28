@@ -2,6 +2,8 @@
 from dragon import DRAGON_HISTORY
 from engine import MODELS, ROUTES, MAX_ORDERS, MAX_HOLDINGS
 from opening_prices import price_band
+import fore_account
+import fore_report
 
 # Historical comparisons are fixed at the introduction of the three variants.
 HISTORY = {
@@ -48,6 +50,11 @@ def eligible_rows(view):
 
 
 def prepare(view, next_session):
+    if "fore" in view and not view["fore"].get("error"):
+        fore_account.prepare(view["fore"])
+    if view.get("institution_error"):
+        view.update(next_session=next_session, opening_plan=[], watch_only=[], strategies={})
+        return view
     rows = eligible_rows(view)
     plan = [r for r in rows if r["models"]]
     watch = [r for r in rows if not r["models"]]
@@ -190,20 +197,21 @@ def render(view, home=False):
     day, execution = view["date"], view["next_session"]
     plan, watch = view["opening_plan"], view["watch_only"]
     names = {r["code"]:r["name"] for r in plan}
-    count = len(names)
+    fore = view.get("fore")
+    codes = set(names) | {r["code"] for r in (fore or {}).get("opening_plan", [])}
+    dr = view.get("dragon")
+    if dr:
+        codes.update(r["code"] for r in dr["candidates"])
+    partial = view.get("institution_error") or (fore or {}).get("error") or view.get("dragon_error")
+    pending = partial or view["issues"] or view.get("retry_pending") or (fore or {}).get("retry_pending")
     prefix = "reports/" if home else ""
     rules = "RULES.md" if home else "../RULES.md"
-    dr = view.get("dragon")
-    dr_tag = ""
-    if dr is not None:
-        dn = len(dr.get("candidates") or [])
-        dr_tag = f'　｜　龙空龙 V9.4-Pro+行业：**{dn} 只**候选' if dn else "　｜　龙空龙 V9.4-Pro+行业：无候选"
-    lines = [f"# 机构净买 & 龙空龙日报 · {day}" if dr is not None else f"# 机构净买日报 · {day}", "",
-             f"> **{execution} 开盘**　｜　"+(f"机构净买共 **{count} 只**条件预选" if count else "**机构净买三版均无可参与预选**")
-             +dr_tag
-             +"　｜　"+("部分数据待核验" if view["issues"] or view.get("retry_pending") else "已核验"), ""]
+    title = "机构净买、首板低开与龙空龙日报" if fore else "机构净买与龙空龙日报"
+    count = f"已核验范围共 **{len(codes)} 只**条件预选" if codes else "**已核验范围无预选**"
+    lines = [f"# {title} · {day}", "",
+             f"> **{execution} 开盘**　｜　{count}　｜　"+("部分数据待核验" if pending else "已核验"), ""]
     if view.get("retry_pending"):
-        lines += ["> 本次复核未完成。以下为同一信号日上一次成功扫描的结果，等待补扫。",""]
+        lines += ["> 本次复核未完成。保留同日上一次成功扫描的结果，等待补扫。",""]
     data = []
     params = []
     for key, s in view["strategies"].items():
@@ -215,19 +223,39 @@ def render(view, home=False):
         params.append([s["name"],"、".join(s["tags"]),window,
                        f'{s["held"]}/{MAX_HOLDINGS}',s["capacity"],f'{mean:+.2f}%',f'{win:.2f}%',
                        f'{total:+.2f}%',f'−{dd:.2f}%',f'{sharpe:.2f}'])
+    if view.get("institution_error"):
+        data.append(["机构净买三版", "—", "待核验", "待核验"])
+    if fore:
+        status, info = fore_report.summary(fore)
+        data.append(status)
+        if info:
+            params.append(info)
+    if dr:
+        picks = "、".join(dict.fromkeys(r["name"] for r in dr["candidates"])) or "无"
+        data.append(["龙空龙 V9.4-Pro+行业", "—", dr["sentiment_phase"], picks])
+    elif view.get("dragon_error"):
+        data.append(["龙空龙 V9.4-Pro+行业", "—", "待核验", "待核验"])
     lines += table(["策略","近期均值","运行状态","次日预选"],data)
     lines += table(["版本","分支","低开开关","持仓","可新增上限","回测均笔","胜率","账户收益","最大回撤","夏普"],params)
     lines += ["近期均值只取截至当日已平仓的 B、W 模拟交易。均值 ≤0 暂停低开分支，转正恢复。高频版没有独立窗口，S、Z 继续筛选。", "",
-              "笔数与回测指标固定为 2024-01-02 至 2026-12-25 含费结果。三版独立模拟，每版 20 万元，每笔最多 2 万元，每天最多 2 单、同时最多 5 仓。",""]
+              "上表四个模拟账户的笔数与回测指标固定为 2024-01-02 至 2026-12-25 含费结果。机构三版各 20 万元，每笔最多 2 万元，最多 5 仓。",""]
+    if fore:
+        lines += ["FORE C＋N7 独立模拟，3 万元起步，每笔含费最多 1 万元，最多 3 仓。"
+                  "四个账户各自每日最多 2 单，回测收益不能相加。", ""]
     if view["issues"]:
         issues = "、".join(r["code"]+" "+r.get("name","")+"（"+r["why"]+"）" for r in view["issues"])
-        lines += ["> 只统计已核验范围。已隔离 "+cell(issues)+"。",""]
+        lines += ["> 机构净买只统计已核验范围。已隔离 "+cell(issues)+"。",""]
     if view.get("recovered"):
         lines += ["> 此日由历史数据补算，未在当日实时发布。",""]
     if view.get("estimated_actions"):
         lines += ["> 以下除权按参考前收差额估算　"+"、".join(view["estimated_actions"]),""]
     lines += [f"## {execution} 次日预选", ""]
-    if plan:
+    if fore:
+        lines += fore_report.section(fore, table, cell)
+        lines += ["### 机构净买 · 精选、均衡、高频", ""]
+    if view.get("institution_error"):
+        lines += ["龙虎榜、日线或前一交易日账本待核验，暂不发布三版开盘区间。", ""]
+    elif plan:
         lines += candidate_table(plan)
         for row in plan:
             if row["notes"]:
@@ -235,10 +263,15 @@ def render(view, home=False):
         lines += ["", "开盘区间两端均包含，仅按开盘价确认，盘中进入不补触发。已剔除开盘涨跌停价。除权须重算，停牌或风险标记变化跳过。","",
                   "同股多版合并展示，不同开盘条件分行。按顺位筛选符合开盘条件的股票。模拟按开盘价挂单，日低严格低于挂价才记成交，未成交仍占名额。T+2 收盘退出，跌停或停牌顺延。",""]
     else:
-        lines += ["已核验范围内没有符合条件的股票，三版均不新增模拟委托。",""]
+        lines += ["机构净买三版在已核验范围内均无预选。",""]
     if watch:
         lines += ["### 仅跟踪 · 不参与",""]+candidate_table(watch,False)
     lines += render_dragon(view, execution)
+    if view.get("dragon_error"):
+        lines += ["## 龙空龙 V9.4-Pro+行业", "", "日线待核验，暂不发布龙空龙候选。", ""]
+    links = f"[交易规则]({rules}) · [当日 JSON]({prefix}{day}.json) · [历史日报]({prefix or './'})"
+    if view.get("institution_error"):
+        return "\n".join(lines + [links, ""])
     lines += ["## 机构净买分支参数","",
               "沪深主板非 ST，同一榜期机构净买严格超过 2,000 万元，其他有效榜期无净卖。S、W、Z 按合格买额排序，B 按净额排序。",""]
     lines += table(["顺位 / 来源","盘后条件","开盘条件"],[[tag+" · "+ROUTES[tag],*rule] for tag,rule in RULES.items()])
@@ -251,5 +284,5 @@ def render(view, home=False):
         lines += ["## 模拟持仓",""]+table(["版本","代码","名称","分支","买入日","股数","退出"],held)
     lines += ["<details><summary>近期低开分支的模拟平仓记录</summary>",""]
     lines += table(["平仓日","单笔净收益"],[[d,f"{ret:+.2%}"] for d,ret in reversed(view["tracker"]["sample"])])
-    lines += ["</details>","",f"[交易规则]({rules}) · [当日 JSON]({prefix}{day}.json) · [历史日报]({prefix or './'})",""]
+    lines += ["</details>", "", links, ""]
     return "\n".join(lines)

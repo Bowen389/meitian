@@ -8,6 +8,7 @@ from unittest.mock import patch
 import daily
 import dragon
 import engine
+import fore_account
 import market
 from opening_prices import price_band
 import report
@@ -171,10 +172,14 @@ class Continuity(unittest.TestCase):
         def data(day,cal,snap):
             q = bars() if day==N else bars(7.50,7.30)
             return dict(date=day,candidates=[],issues=[]), {CODE:q}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(market,"verified_snapshot",return_value={}), \
+        def fore(cal, day, previous):
+            snap = daily.read(daily.ROOT / "reports" / (D+".json"))["fore"]
+            return fore_account.attach(dict(snap, date=day), previous, {})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(daily.fore_feed,"scan",side_effect=fore), \
+             patch.object(market,"verified_snapshot",return_value={}), \
              patch.object(market,"scan_market",side_effect=data):
             root = Path(tmp)
-            daily.publish(root,build())
+            daily.publish(root,dict(build(), fore=fore(None,D,None)))
             first = daily.update(root,Calendar(),N2)
             self.assertTrue(daily.read(root/"reports"/(N+".json"))["recovered"])
             self.assertEqual(first["simulation"]["guard"]["exits"][0]["entry"],N)

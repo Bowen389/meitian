@@ -1,4 +1,4 @@
-name: 机构净买 & 龙空龙 V9.4-Pro+行业 日报
+name: 机构净买、FORE C＋N7 与龙空龙 V9.4-Pro+行业 日报
 on:
   schedule:
     # 北京 17:10 / 17:30 / 18:00 / 21:00 和次日 08:30
@@ -41,7 +41,7 @@ jobs:
       - name: 校验已发布的日报和交易日历
         if: github.event_name == 'push'
         run: python daily.py --check
-      - name: 独立复核龙虎榜与日线数据源（只读）
+      - name: 复核龙虎榜、日线及首板开盘排序（只读）
         if: github.event_name == 'push'
         run: python check_source.py
       - name: 盘后扫描与独立模拟
@@ -55,5 +55,5 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "更新机构净买与龙空龙 V9.4-Pro+行业 日报"
+          git commit -m "更新机构净买、FORE C＋N7 与龙空龙 V9.4-Pro+行业 日报"
           git push origin HEAD:main

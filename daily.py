@@ -3,12 +3,16 @@ import argparse
 from copy import deepcopy
 import datetime as dt
 import json
+import logging
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import dragon
 import engine
 import market
 import report
+import fore_feed
+from sessions import calendar
 
 ROOT = Path(__file__).resolve().parent
 TZ = ZoneInfo("Asia/Shanghai")
@@ -55,12 +59,14 @@ def unresolved(root, day):
     # Never issue an empty order list on a download failure or substitute stale prices.
     latest = read(root / "reports" / "latest.json")
     stamp = latest.get("date","") if latest else ""
-    text = (f"# 机构净买日报 · {day} 数据待核验\n\n"
-            "本次扫描未能完成。请等待补扫，不能据此判断三版没有预选。\n\n")
+    text = (f"# 机构净买、首板低开与龙空龙日报 · {day} 数据待核验\n\n"
+            "本次扫描未能完成。请等待补扫，不能据此判断各策略没有预选。\n\n")
     current = bool(stamp and stamp==day and not latest.get("error"))
     if current:
         # Keep the last valid quote set for this date, explicitly annotated.
         latest["retry_pending"] = True
+        if latest.get("fore"):
+            latest["fore"]["retry_pending"] = True
         publish(root, latest)
         return
     reports = root / "reports"
@@ -107,24 +113,73 @@ def scan_day(cal, day, previous, recovered=False):
     return report.prepare(view,next_day(cal,day))
 
 
+def complete(view):
+    return bool(view and view.get("tracker") and not view.get("error")
+                and (view.get("fore") or {}).get("account"))
+
+
+def combined(cal, day, previous, saved, recovered=False):
+    """Independent failure paths. Never roll a missing account forward as flat."""
+    if previous and previous["next_session"] != day:
+        raise ValueError("前一交易日归档与交易日历不一致")
+    if saved and saved.get("date") != day:
+        raise ValueError("当日归档日期不一致")
+    saved = saved or {}
+    try:
+        if previous and not previous.get("tracker"):
+            raise RuntimeError("机构账户前一交易日待补")
+        view = scan_day(cal, day, previous, recovered)
+    except Exception:
+        logging.exception("%s 机构净买待核验", day)
+        if saved.get("tracker"):
+            view = {k: v for k, v in saved.items() if k != "fore"}
+            view["retry_pending"] = True
+        else:
+            view = dict(date=day, issues=[], institution_error=True, recovered=recovered)
+            # The existing dragon scan normally runs in scan_market. If the
+            # disclosure tables are late, its day bars can still be read.
+            try:
+                days, quotes = market.load_window(day, cal)
+                view["dragon"] = dragon.scan_dragon(day, days, quotes)
+            except Exception:
+                logging.exception("%s 龙空龙日线待核验", day)
+                if saved.get("dragon"):
+                    view.update(dragon=saved["dragon"], retry_pending=True)
+                else:
+                    view["dragon_error"] = True
+    try:
+        if previous and not previous.get("fore", {}).get("account"):
+            raise RuntimeError("首板账户前一交易日待补")
+        view["fore"] = fore_feed.scan(cal, day, previous["fore"] if previous else None)
+    except Exception:
+        logging.exception("%s 首板低开待核验", day)
+        prior = saved.get("fore", {})
+        if prior.get("account"):
+            view["fore"] = dict(prior, retry_pending=True)
+        else:
+            view["fore"] = dict(date=day, error="首板数据待核验")
+    return report.prepare(view, next_day(cal, day))
+
+
 def update(root, cal, day):
     directory = root / "reports"
     latest = read(directory / "latest.json")
-    if day<engine.ANCHOR or (latest and latest["date"]>day):
+    if day < engine.ANCHOR or (latest and latest["date"] > day):
         raise ValueError("此次日期早于已发布的最新交易日")
     prior, pending = None, [day]
     while pending[-1] > engine.ANCHOR:
         prev = cal.previous_session(pending[-1]).date().isoformat()
         saved = read(directory / (prev+".json"))
-        if saved and saved.get("tracker") and not saved.get("error"):
-            if saved["date"] != prev or saved["tracker"]["date"] != prev:
+        if complete(saved):
+            if saved["date"] != prev or saved["tracker"]["date"] != prev or saved["fore"]["date"] != prev:
                 raise ValueError("历史账本日期不一致")
             prior = saved
             break
         pending.append(prev)
     for d in reversed(pending):
-        view = scan_day(cal,d,prior,d!=day)
-        publish(root,view)
+        archived = read(directory / (d+".json"))
+        view = combined(cal, d, prior, archived, d != day)
+        publish(root, view)
         prior = view
     return prior
 
@@ -139,7 +194,12 @@ def check(root,cal):
     if next_day(cal,day) != view["next_session"]:
         raise ValueError("执行日与交易日历不符")
     check_view = report.prepare(deepcopy(view),view["next_session"])
-    if check_view!=view or set(view["strategies"])!=set(engine.MODELS):
+    expected = set() if view.get("institution_error") else set(engine.MODELS)
+    if "fore" not in view or view["fore"]["date"] != day:
+        raise ValueError("首板日报缺失或日期不一致")
+    if view.get("dragon") and view["dragon"].get("date") != day:
+        raise ValueError("龙空龙日报日期不一致")
+    if check_view != view or set(view["strategies"]) != expected:
         raise ValueError("预选与版本状态不一致")
     if read(directory/(day+".json"))!=view:
         raise ValueError("归档与最新快照不一致")
@@ -148,15 +208,17 @@ def check(root,cal):
             raise ValueError("Markdown 与预选不一致")
     if (root/"README.md").read_text(encoding="utf8")!=home(root,report.render(view,home=True)):
         raise ValueError("首页未同步")
-    print(day,view["next_session"],"versions",len(view["strategies"]),"conditions",len(view["opening_plan"]))
+    print(day, view["next_session"], "institution", len(view["opening_plan"]),
+          "FORE C+N7", len(view["fore"].get("opening_plan", [])))
+    if not complete(view) or view.get("retry_pending") or view["fore"].get("retry_pending"):
+        raise RuntimeError("部分扫描待补，独立成功的结果已保留")
 
 
 def main():
-    from exchange_calendars import get_calendar
     parser = argparse.ArgumentParser()
     parser.add_argument("--check",action="store_true")
     args = parser.parse_args()
-    cal = get_calendar("XSHG")
+    cal = calendar()
     if args.check:
         check(ROOT,cal)
         return

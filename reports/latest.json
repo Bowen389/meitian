@@ -189,5 +189,37 @@
     },
     "prev_raw_a": [],
     "candidates": []
+  },
+  "fore": {
+    "date": "2026-12-25",
+    "market": {
+      "universe": 3048,
+      "touched": 41,
+      "sealed": 23,
+      "failed": 18,
+      "rate": 43.90243902439025,
+      "breadth": 16.666666666666668,
+      "down": 2.263779527559055,
+      "change": -2.568139564185119,
+      "rate_prev": 25.641025641025642,
+      "ma20": -3.4508743895123595,
+      "slope20": 1.1568776621716514,
+      "strong": false,
+      "quad": "Q4"
+    },
+    "first_boards": 15,
+    "insufficient": [],
+    "candidates": [],
+    "account": {
+      "cash": 30000.0,
+      "positions": {},
+      "equity": 30000.0
+    },
+    "orders": [],
+    "exits": [],
+    "opening_plan": [],
+    "watch_only": [],
+    "state": "炸板率 ≥40%，暂停",
+    "capacity": 0
   }
 }
