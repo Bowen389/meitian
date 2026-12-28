@@ -1,4 +1,5 @@
 """The front page, dated Markdown and JSON all share the same eligibility decisions."""
+from dragon import DRAGON_HISTORY
 from engine import MODELS, ROUTES, MAX_ORDERS, MAX_HOLDINGS
 from opening_prices import price_band
 
@@ -99,6 +100,92 @@ def candidate_table(rows, active=True):
                   "开盘条件","退出"], output)
 
 
+def dragon_price_range(r):
+    band = f'**{r["min_fen"]/100:.2f}–{r["max_fen"]/100:.2f}**'
+    if r.get("has_struct") and r.get("struct_limit_fen") is not None:
+        return f'盘后可挂 **{r["struct_limit_fen"]/100:.2f}**（主线 {band}）'
+    return band
+
+
+def render_dragon(view, execution):
+    dr = view.get("dragon")
+    if not dr:
+        return []
+    cands = dr.get("candidates") or []
+    h = DRAGON_HISTORY
+    thr = dr.get("amt_thresholds_yi") or {}
+    thr_txt = " / ".join(f"{k.upper()} {thr[k]:.1f}亿" for k in ("p85", "p90", "p92", "p95") if k in thr)
+    lines = [
+        f"## 龙空龙 V9.4-Pro+行业 · {execution} 次日预选",
+        "",
+        (
+            f'> 市场高度 **{dr["market_height"]} 板**（昨 {dr["prev_height"]} 板 / 近 10 日最高 {dr["max_height_10d"]} 板）'
+            f'　｜　情绪 **{dr["sentiment_phase"]}（{dr["sentiment_score"]:.1f} 分）**'
+            f'　｜　涨停 {dr["zt_count"]} / 跌停 {dr["dt_count"]}'
+            f'　｜　主板成交 {dr["total_amount_yi"]:,.0f} 亿'
+        ),
+        "",
+        (
+            f'固定本金单利基准（{h["period"]}，2 槽每票 50% 不滚仓，含万十一费用 + 0.30% 滑点）：'
+            f'**{h["trades"]} 笔**，均笔 **{h["mean_pct"]:+.2f}%**，胜率 **{h["win_pct"]:.2f}%**，'
+            f'2 槽单利 **{h["simple_2slot_pct"]:+.1f}%**，最大回撤 **−{h["mdd_pct"]:.1f}%**，夏普 **{h["sharpe"]:.2f}**'
+            f'（纯机械四擎不含 B2：79 笔 / 胜率 {h["core_win_pct"]:.2f}% / 单利 {h["core_simple_2slot_pct"]:+.1f}%）。'
+        ),
+        "",
+    ]
+    if thr_txt:
+        lines += [f"当日全市场成交额分位线：{thr_txt}（非卡位需同时 ≥ 6.0 亿）。", ""]
+    if cands:
+        rows = []
+        for r in cands:
+            src_txt = r["module"] + (f'（{r["industry"]}）' if r.get("industry") else "")
+            info_txt = f'{r["boards"]}板 · {r["amount_yi"]:.2f}亿（P{r["amt_pct"]:.1f}）'
+            rows.append([
+                r["rank"],
+                f'`{r["code"]}` {r["name"]}',
+                src_txt,
+                info_txt,
+                f'{r["close"]:.2f}',
+                dragon_price_range(r),
+                r["action_note"],
+                r["exit_rule"],
+            ])
+        lines += table(
+            ["顺位", "代码 / 名称", "来源模块", "板数 / 昨额（分位）", "T 收盘", "次日参与价区（元）", "第二天怎么参与", "退出规则"],
+            rows,
+        )
+        lines += [
+            "操作说明：除 `A+A2（含结构预选）` 可于盘后提前挂限价单（限价 = 涨停价 − 0.01 元，开盘严格低于限价且非跌停成交）外，其余模块均须在 **09:24:45–09:25 核对竞价开盘价**，仅开盘价落入目标区间时参与，盘中进入不补买。同日多信号按顺位执行，2 槽单利每票固定 50% 本金（保守可用 3 槽 33%）；主板日成交额持续低于 7,000 亿建议降半仓或仅做高分位最高龙。",
+            "",
+        ]
+    else:
+        reason = (
+            f'当日市场最高板为 {dr["market_height"]} 板（高于 5 板上限），策略按纪律空仓等待；同时无符合条件的次高或首阴候选。'
+            if dr["market_height"] > 5
+            else "当日收盘后无满足 龙空龙 V9.4-Pro+行业 条件的次日候选，次日空仓观望。"
+        )
+        lines += [reason, ""]
+
+    lines += [
+        "<details><summary>龙空龙 V9.4-Pro+行业 五大来源模块参数</summary>",
+        "",
+    ]
+    lines += table(
+        ["顺位 / 来源", "T 日盘后条件", "次日参与方式", "退出规则"],
+        [
+            ["1 · A 最高龙（卡位）", "2～5 板新晋唯一最高，昨日落后且旧高均有效断板；免成交额/去重", "核心 +2.5%~+7.0% / 扩展 +2.5%~<+5.0% 竞价买", "D日封板→断板次收；未封→次收"],
+            ["1 · A2 结构预选", "卡位且板数 ≥ 昨H−1、本轮 1～2 一字板、距近 10 日最高 ≤ 2 板", "盘后提前挂限价 = 涨停价 − 0.01 元（开盘严格低于限价且非跌停）", "未落入主线区间则次日收盘卖"],
+            ["2 · A 最高龙（独高）", "2～5 板唯一最高（并列胜出 / 连续），昨额 ≥ max(6亿, P85)，连日去重", "核心 +2.5%~+7.0% / 扩展 +2.5%~<+5.0% 竞价买", "次日收盘卖（跌停顺延）"],
+            ["3 · A 最高龙（并列）", "2～5 板多人并列最高，昨额 ≥ max(6亿, P92)，连日去重", "核心 +2.5%~+7.0% / 扩展 +2.5%~<+5.0% 竞价买", "D日封板→次日开盘卖；未封→次收"],
+            ["4 · B 次高容量王 #1", "3≤H≤5，H−1 梯队成交额第 1 且 ≥ max(6亿, P90)，情绪非高潮/分歧", "核心 +2.5%~+7.0% / 扩展 +2.5%~<+5.0% 竞价买", "次日收盘卖（跌停顺延）"],
+            ["5 · B2 申万行业次高", "3≤H≤6，H−1 申万行业最高且同业 ≥2 涨停，≥ max(6亿, P90)，情绪启动/发酵", "核心/扩展竞价买；实盘建议人工确认属当日主线再放行", "次日收盘卖（跌停顺延）"],
+            ["6 · C 去重首阴弱转强", "昨为 3～5 板最高板，今日断板未跌停，昨额 ≥ max(6亿, P95)，前日无 A 信号", "次日竞价强高开 +3.0%~<+7.0% 买入", "次日收盘卖（跌停顺延）"],
+        ],
+    )
+    lines += ["</details>", ""]
+    return lines
+
+
 def render(view, home=False):
     day, execution = view["date"], view["next_session"]
     plan, watch = view["opening_plan"], view["watch_only"]
@@ -106,8 +193,14 @@ def render(view, home=False):
     count = len(names)
     prefix = "reports/" if home else ""
     rules = "RULES.md" if home else "../RULES.md"
-    lines = [f"# 机构净买日报 · {day}", "",
-             f"> **{execution} 开盘**　｜　"+(f"共 **{count} 只**条件预选" if count else "**三版均无可参与预选**")
+    dr = view.get("dragon")
+    dr_tag = ""
+    if dr is not None:
+        dn = len(dr.get("candidates") or [])
+        dr_tag = f'　｜　龙空龙 V9.4-Pro+行业：**{dn} 只**候选' if dn else "　｜　龙空龙 V9.4-Pro+行业：无候选"
+    lines = [f"# 机构净买 & 龙空龙日报 · {day}" if dr is not None else f"# 机构净买日报 · {day}", "",
+             f"> **{execution} 开盘**　｜　"+(f"机构净买共 **{count} 只**条件预选" if count else "**机构净买三版均无可参与预选**")
+             +dr_tag
              +"　｜　"+("部分数据待核验" if view["issues"] or view.get("retry_pending") else "已核验"), ""]
     if view.get("retry_pending"):
         lines += ["> 本次复核未完成。以下为同一信号日上一次成功扫描的结果，等待补扫。",""]
@@ -145,7 +238,8 @@ def render(view, home=False):
         lines += ["已核验范围内没有符合条件的股票，三版均不新增模拟委托。",""]
     if watch:
         lines += ["### 仅跟踪 · 不参与",""]+candidate_table(watch,False)
-    lines += ["## 分支参数","",
+    lines += render_dragon(view, execution)
+    lines += ["## 机构净买分支参数","",
               "沪深主板非 ST，同一榜期机构净买严格超过 2,000 万元，其他有效榜期无净卖。S、W、Z 按合格买额排序，B 按净额排序。",""]
     lines += table(["顺位 / 来源","盘后条件","开盘条件"],[[tag+" · "+ROUTES[tag],*rule] for tag,rule in RULES.items()])
     lines += ["席位条件要求卖榜无机构，深市须有单席买入超 2,000 万元且同席零卖，沪市在同一披露内累计。Z 是三日累计，不能确认单日净买。",""]

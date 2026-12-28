@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import daily
+import dragon
 import engine
 import market
 from opening_prices import price_band
@@ -197,3 +198,86 @@ class Continuity(unittest.TestCase):
         self.assertEqual(seed["opening_plan"],[])
         self.assertEqual(list(seed["strategies"]),list(engine.MODELS))
         self.assertNotIn("FB_DUAL",report.render(seed))
+        self.assertIn("dragon", seed)
+        self.assertIn("龙空龙 V9.4-Pro+行业", report.render(seed))
+
+
+class DragonV94(unittest.TestCase):
+    def test_gap_price_bands(self):
+        # Reference close 10.00 -> limits 9.00..11.00 (900..1100 fen)
+        self.assertEqual(dragon.gap_price_band("000001", 10.0, "core"), (1025, 1070))
+        self.assertEqual(dragon.gap_price_band("000001", 10.0, "ext"), (1025, 1049))
+        self.assertEqual(dragon.gap_price_band("000001", 10.0, "sy"), (1030, 1069))
+        self.assertEqual(dragon.gap_price_band("000001", 10.0, "struct"), (901, 1098))
+
+    def test_scan_and_render_dragon(self):
+        # Synthetic 65-day market with 30 liquid stocks + 1 Kawei A+A2, 1 B sub-dragon, 1 B2 SW industry, 1 C Shouyin
+        days = [f"2026-01-{i:02d}" for i in range(1, 32)] + [f"2026-02-{i:02d}" for i in range(1, 29)] + [f"2026-03-{i:02d}" for i in range(1, 7)]
+        q_by_d = {}
+        # 25 background stocks (code 600101..600125)
+        bg_codes = [f"6001{i:02d}" for i in range(1, 26)]
+        # Special codes:
+        # 600001 (prev 4-board leader, breaks on last day without DT -> C Shouyin)
+        # 600002 (new 4-board Kawei with 1 yizi -> A+A2)
+        # 600003 (3-board highest turnover in H-1 -> B #1)
+        # 600004 (3-board same SW industry X5001 as 600005 ZT -> B2 SW)
+        # 600005 (1-board ZT in X5001)
+        all_codes = bg_codes + ["600001", "600002", "600003", "600004", "600005"]
+        T = len(days)
+        for ti, d_s in enumerate(days):
+            day_q = {}
+            for idx, c in enumerate(all_codes):
+                pc = 10.0
+                op = hi = lo = cl = 10.0
+                vol = 1_000_000.0
+                amt = (idx + 1) * 2e7  # 0.2亿..6.0亿
+                if c == "600001":
+                    # 4 boards ending at T-2 (ti = T-5..T-2), then breaks flat on T-1 with huge turnover (P95)
+                    if T - 5 <= ti <= T - 2:
+                        op = lo = 10.2; hi = cl = 11.0; amt = 1.5e9; vol = 1.4e8
+                    elif ti == T - 1:
+                        op = 10.5; hi = 10.8; lo = 10.1; cl = 10.2; amt = 2.0e9; vol = 1.9e8
+                elif c == "600002":
+                    # 4-board Kawei ending at T-1 (ti = T-4..T-1), with 1 yizi at T-3
+                    if ti == T - 3:
+                        op = hi = lo = cl = 11.0; amt = 3e8; vol = 2.7e7
+                    elif ti in (T - 4, T - 2, T - 1):
+                        op = 10.3; lo = 10.1; hi = cl = 11.0; amt = 8e8; vol = 7.5e7
+                elif c == "600003":
+                    # 3-board H-1 capacity king #1 ending at T-1
+                    if T - 3 <= ti <= T - 1:
+                        op = 10.2; lo = 10.0; hi = cl = 11.0; amt = 1.8e9; vol = 1.7e8
+                elif c == "600004":
+                    # 3-board H-1 SW industry leader (X5001)
+                    if T - 3 <= ti <= T - 1:
+                        op = 10.2; lo = 10.0; hi = cl = 11.0; amt = 1.2e9; vol = 1.1e8
+                elif c == "600005":
+                    # 1-board ZT on T-1 in same SW industry X5001
+                    if ti == T - 1:
+                        op = 10.1; lo = 10.0; hi = cl = 11.0; amt = 4e8; vol = 3.7e7
+                day_q[c] = dict(name=f"样本{c[-2:]}", open=op, high=hi, low=lo, close=cl,
+                                prev_close=pc, volume=vol, amount=amt)
+            q_by_d[d_s] = day_q
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sw_p = Path(tmp) / "sw.csv"
+            sw_p.write_text("code,sw_code,sw_name\n600004,X5001,测试银行\n600005,X5001,测试银行\n", encoding="utf-8")
+            res = dragon.scan_dragon(days[-1], days, q_by_d, sw_path=sw_p)
+        by_code = {c["code"]: c for c in res["candidates"]}
+        self.assertEqual(res["market_height"], 4)
+        self.assertIn("600002", by_code)
+        self.assertTrue(by_code["600002"]["has_struct"])
+        self.assertEqual(by_code["600002"]["struct_limit_fen"], 1209)
+        self.assertIn("600003", by_code)
+        self.assertEqual(by_code["600003"]["module"], "B · 次高容量王 #1")
+        self.assertIn("600001", by_code)
+        self.assertEqual(by_code["600001"]["module"], "C · 首阴弱转强")
+        self.assertEqual(by_code["600001"]["boards"], 4)
+
+        view = build()
+        view["dragon"] = res
+        md = report.render(view)
+        self.assertIn("龙空龙 V9.4-Pro+行业", md)
+        self.assertIn("盘后可挂 **12.09**", md)
+        self.assertIn("B · 次高容量王 #1", md)
+        self.assertIn("C · 首阴弱转强", md)

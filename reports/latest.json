@@ -168,5 +168,26 @@
     }
   },
   "opening_plan": [],
-  "watch_only": []
+  "watch_only": [],
+  "dragon": {
+    "version": "V9.4-Pro+行业",
+    "date": "2026-12-25",
+    "window_days": 125,
+    "market_height": 4,
+    "prev_height": 3,
+    "max_height_10d": 6,
+    "sentiment_score": 34.8,
+    "sentiment_phase": "分歧",
+    "zt_count": 23,
+    "dt_count": 71,
+    "total_amount_yi": 7231.0,
+    "amt_thresholds_yi": {
+      "p85": 3.85,
+      "p90": 5.91,
+      "p92": 6.88,
+      "p95": 9.66
+    },
+    "prev_raw_a": [],
+    "candidates": []
+  }
 }

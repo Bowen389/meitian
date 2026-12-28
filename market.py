@@ -12,6 +12,7 @@ import zipfile
 
 import requests
 
+import dragon
 import engine
 
 ROOT = Path(__file__).resolve().parent / ".data"
@@ -203,6 +204,18 @@ def bars(day):
     return result
 
 
+def load_window(day, cal, span=dragon.HISTORY_SPAN, today_quotes=None):
+    """Fetch and load `span` trading days ending at `day` using the TDX g4day cache."""
+    first = cal.session_offset(day, 1 - span)
+    days = [d.date().isoformat() for d in cal.sessions_in_range(first, day)]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(package, days))
+    quotes_by_day = {}
+    for d in days:
+        quotes_by_day[d] = today_quotes if (d == day and today_quotes is not None) else bars(d)
+    return days, quotes_by_day
+
+
 def scan_market(day, cal, snap):
     isolated = validate(day, snap)
     skip = {r["code"] for r in isolated}
@@ -239,6 +252,8 @@ def scan_market(day, cal, snap):
     view = engine.scan(day,snap,features,[dict(code=c) for c in skip])
     view["issues"].extend(isolated)
     view["source_counts"] = {k:len(snap[k]) for k in REPORTS}
+    days, quotes_by_day = load_window(day, cal, dragon.HISTORY_SPAN, today_quotes=today)
+    view["dragon"] = dragon.scan_dragon(day, days, quotes_by_day)
     return view,today
 
 
