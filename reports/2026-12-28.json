@@ -1,0 +1,1047 @@
+{
+  "date": "2026-12-28",
+  "candidates": [
+    {
+      "code": "002212",
+      "name": "天融信",
+      "tag": "B",
+      "models": [
+        "n5",
+        "guard",
+        "interval"
+      ],
+      "close": 9.32,
+      "gain_pct": 10.0354,
+      "amount": 2405814176.5,
+      "volume": 259953899.0,
+      "vwap": 9.254772426013892,
+      "net": 23204141.46,
+      "period": 1,
+      "trade_id": "100472254",
+      "ret5": 0.2344370860927154,
+      "rank_amount": 23204141.46,
+      "active": [
+        "n5",
+        "guard",
+        "interval"
+      ],
+      "resting": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "002045",
+      "name": "国光电器",
+      "why": "卖榜席位数不符"
+    },
+    {
+      "code": "600135",
+      "name": "乐凯胶片",
+      "why": "卖榜披露组缺失或不一致"
+    },
+    {
+      "code": "605208",
+      "name": "永茂泰",
+      "why": "卖榜席位数不符"
+    }
+  ],
+  "rejected": [
+    {
+      "code": "000555",
+      "name": "神州信息",
+      "period": 1,
+      "net": 42474768.2,
+      "why": "首板"
+    },
+    {
+      "code": "000837",
+      "name": "秦川机床",
+      "period": 3,
+      "net": 97724413.61,
+      "why": "另一榜期机构净卖"
+    },
+    {
+      "code": "002104",
+      "name": "恒宝股份",
+      "period": 1,
+      "net": 30918641.99,
+      "why": "卖榜有机构"
+    },
+    {
+      "code": "002242",
+      "name": "九阳股份",
+      "period": 1,
+      "net": 29546281.44,
+      "why": "收盘跌停"
+    },
+    {
+      "code": "002474",
+      "name": "榕基软件",
+      "period": 3,
+      "net": 32455857.96,
+      "why": "卖榜有机构"
+    },
+    {
+      "code": "002583",
+      "name": "海能达",
+      "period": 1,
+      "net": 137358120.9,
+      "why": "收盘跌停"
+    }
+  ],
+  "source_counts": {
+    "overview": 77,
+    "buy": 390,
+    "sell": 385
+  },
+  "dragon": {
+    "version": "V9.4-Pro+行业",
+    "date": "2026-12-28",
+    "window_days": 125,
+    "market_height": 3,
+    "prev_height": 4,
+    "max_height_10d": 6,
+    "sentiment_score": 43.1,
+    "sentiment_phase": "发酵",
+    "zt_count": 41,
+    "dt_count": 46,
+    "total_amount_yi": 6854.0,
+    "amt_thresholds_yi": {
+      "p85": 3.65,
+      "p90": 5.33,
+      "p92": 6.7,
+      "p95": 9.21
+    },
+    "prev_raw_a": [
+      "002101"
+    ],
+    "candidates": [
+      {
+        "code": "002212",
+        "name": "天融信",
+        "module": "A · 最高龙（卡位）",
+        "role": "卡位",
+        "prio": 0.0,
+        "boards": 3,
+        "close": 9.32,
+        "amount_yi": 24.06,
+        "amt_pct": 98.9,
+        "amp_pct": 4.01,
+        "vol_ratio": 2.35,
+        "entry_kind": "ext",
+        "min_fen": 956,
+        "max_fen": 978,
+        "has_struct": false,
+        "struct_limit_fen": null,
+        "struct_min_fen": null,
+        "struct_max_fen": null,
+        "industry": "",
+        "action_note": "9:25 开盘落入扩展区间（+2.5%~<+5%）即买",
+        "exit_rule": "D日封板→断板次收；未封→次收",
+        "rank": 1
+      },
+      {
+        "code": "002474",
+        "name": "榕基软件",
+        "module": "B · 次高容量王 #1",
+        "role": "次高#1",
+        "prio": 3.0,
+        "boards": 2,
+        "close": 6.94,
+        "amount_yi": 9.31,
+        "amt_pct": 95.1,
+        "amp_pct": 14.42,
+        "vol_ratio": 1.39,
+        "entry_kind": "ext",
+        "min_fen": 712,
+        "max_fen": 728,
+        "has_struct": false,
+        "struct_limit_fen": null,
+        "struct_min_fen": null,
+        "struct_max_fen": null,
+        "industry": "",
+        "action_note": "9:25 开盘落入扩展区间（+2.5%~<+5%）即买",
+        "exit_rule": "次日收盘卖（跌停顺延）",
+        "rank": 2
+      }
+    ]
+  },
+  "tracker": {
+    "date": "2026-12-28",
+    "sample": [
+      [
+        "2026-07-27",
+        -0.047289132066478
+      ],
+      [
+        "2026-07-29",
+        -0.036324248406715
+      ],
+      [
+        "2026-09-02",
+        0.066410438053933
+      ],
+      [
+        "2026-09-03",
+        -0.018759044766625
+      ],
+      [
+        "2026-09-07",
+        0.08541998830639
+      ],
+      [
+        "2026-10-20",
+        0.108557634746809
+      ],
+      [
+        "2026-10-28",
+        0.106642732240663
+      ],
+      [
+        "2026-11-02",
+        -0.008401257018064
+      ],
+      [
+        "2026-12-04",
+        0.075325923340811
+      ],
+      [
+        "2026-12-21",
+        0.122375350661652
+      ]
+    ],
+    "monitor": {
+      "positions": {},
+      "cash": 200000.0
+    },
+    "accounts": {
+      "n5": {
+        "positions": {},
+        "cash": 200000.0
+      },
+      "guard": {
+        "positions": {},
+        "cash": 200000.0
+      },
+      "interval": {
+        "positions": {},
+        "cash": 200000.0
+      }
+    }
+  },
+  "gates": {
+    "5": {
+      "count": 5,
+      "mean": 0.08090007679437419,
+      "win": 0.8,
+      "allow": true
+    },
+    "10": {
+      "count": 10,
+      "mean": 0.045395838509237604,
+      "win": 0.6,
+      "allow": true
+    }
+  },
+  "simulation": {
+    "n5": {
+      "orders": [],
+      "exits": []
+    },
+    "guard": {
+      "orders": [],
+      "exits": []
+    },
+    "interval": {
+      "orders": [],
+      "exits": []
+    }
+  },
+  "estimated_actions": [],
+  "recovered": false,
+  "next_session": "2026-12-29",
+  "strategies": {
+    "n5": {
+      "name": "精选版",
+      "tags": "SBW",
+      "state": "正常运行",
+      "mean": 0.08090007679437419,
+      "bw_window": 5,
+      "bw_active": true,
+      "codes": [
+        "002212"
+      ],
+      "held": 0,
+      "capacity": 2
+    },
+    "guard": {
+      "name": "均衡版",
+      "tags": "SBW",
+      "state": "正常运行",
+      "mean": 0.045395838509237604,
+      "bw_window": 10,
+      "bw_active": true,
+      "codes": [
+        "002212"
+      ],
+      "held": 0,
+      "capacity": 2
+    },
+    "interval": {
+      "name": "高频版",
+      "tags": "SBWZ",
+      "state": "正常筛选",
+      "mean": null,
+      "bw_window": 10,
+      "bw_active": true,
+      "codes": [
+        "002212"
+      ],
+      "held": 0,
+      "capacity": 2
+    }
+  },
+  "opening_plan": [
+    {
+      "rank": 1,
+      "code": "002212",
+      "name": "天融信",
+      "tag": "B",
+      "source": "连板低开",
+      "period": 1,
+      "net": 23204141.46,
+      "close": 9.32,
+      "vwap": 9.254772426013892,
+      "min_fen": 926,
+      "max_fen": 931,
+      "models": [
+        "n5",
+        "guard",
+        "interval"
+      ],
+      "resting": [],
+      "notes": []
+    }
+  ],
+  "watch_only": [],
+  "fore": {
+    "date": "2026-12-28",
+    "market": {
+      "universe": 3047,
+      "touched": 55,
+      "sealed": 41,
+      "failed": 14,
+      "rate": 25.454545454545453,
+      "breadth": 38.39842468001313,
+      "down": 1.5096816540859863,
+      "change": -0.4274581265288511,
+      "rate_prev": 43.90243902439025,
+      "ma20": -3.666711673096412,
+      "slope20": 0.6381978275358691,
+      "strong": false,
+      "quad": "Q4"
+    },
+    "first_boards": 34,
+    "insufficient": [],
+    "candidates": [
+      {
+        "code": "600105",
+        "name": "永鼎股份",
+        "price": 2067,
+        "amount": 2525186788.0,
+        "position": 11.091300123246379,
+        "vr5": 1.9906676952525089,
+        "prior_close": 1879,
+        "median60": 2262.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "002487",
+        "name": "大金重工",
+        "price": 2603,
+        "amount": 1100247304.29,
+        "position": 9.034608378870674,
+        "vr5": 3.1750444762183374,
+        "prior_close": 2366,
+        "median60": 2974.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "002491",
+        "name": "通鼎互联",
+        "price": 1231,
+        "amount": 876019216.47,
+        "position": 12.855740922473013,
+        "vr5": 0.8637202967876468,
+        "prior_close": 1119,
+        "median60": 1370.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "002579",
+        "name": "中京电子",
+        "price": 1394,
+        "amount": 798590571.32,
+        "position": 28.244274809160306,
+        "vr5": 0.9316240126495868,
+        "prior_close": 1267,
+        "median60": 1501.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "603256",
+        "name": "宏和科技",
+        "price": 6556,
+        "amount": 740418264.0,
+        "position": 8.087706685837526,
+        "vr5": 1.2220801002271182,
+        "prior_close": 5960,
+        "median60": 7648.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "603026",
+        "name": "石大胜华",
+        "price": 4498,
+        "amount": 499544067.0,
+        "position": 29.181494661921707,
+        "vr5": 3.350991788416879,
+        "prior_close": 4089,
+        "median60": 4401.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "600371",
+        "name": "万向德农",
+        "price": 1146,
+        "amount": 304654921.0,
+        "position": 31.181318681318682,
+        "vr5": 1.128621659259653,
+        "prior_close": 1042,
+        "median60": 1206.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "603976",
+        "name": "正川股份",
+        "price": 2200,
+        "amount": 214946970.0,
+        "position": 23.997412677878398,
+        "vr5": 2.067554301326863,
+        "prior_close": 2000,
+        "median60": 2821.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "605006",
+        "name": "山东玻纤",
+        "price": 1073,
+        "amount": 203294972.0,
+        "position": 20.0374531835206,
+        "vr5": 2.7883256891008523,
+        "prior_close": 975,
+        "median60": 1175.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "603115",
+        "name": "海星股份",
+        "price": 3652,
+        "amount": 194681312.0,
+        "position": 8.755324183625177,
+        "vr5": 1.590980455537213,
+        "prior_close": 3320,
+        "median60": 4259.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "603826",
+        "name": "坤彩科技",
+        "price": 1151,
+        "amount": 190897169.0,
+        "position": 26.237623762376238,
+        "vr5": 3.326289367105755,
+        "prior_close": 1046,
+        "median60": 1224.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "002522",
+        "name": "浙江众成",
+        "price": 463,
+        "amount": 188501676.79,
+        "position": 39.39393939393939,
+        "vr5": 1.8373331735684169,
+        "prior_close": 421,
+        "median60": 467.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "603261",
+        "name": "立航科技",
+        "price": 4334,
+        "amount": 174937678.0,
+        "position": 24.00594574507618,
+        "vr5": 3.6943961075163454,
+        "prior_close": 3940,
+        "median60": 4923.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      },
+      {
+        "code": "600241",
+        "name": "时代万恒",
+        "price": 733,
+        "amount": 107698303.0,
+        "position": 9.124087591240876,
+        "vr5": 0.7590238119290648,
+        "prior_close": 666,
+        "median60": 805.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true
+      }
+    ],
+    "account": {
+      "cash": 30000.0,
+      "positions": {},
+      "equity": 30000.0
+    },
+    "orders": [],
+    "exits": [],
+    "opening_plan": [
+      {
+        "code": "600105",
+        "name": "永鼎股份",
+        "price": 2067,
+        "amount": 2525186788.0,
+        "position": 11.091300123246379,
+        "vr5": 1.9906676952525089,
+        "prior_close": 1879,
+        "median60": 2262.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1964,
+            "max_fen": 2004
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 2005,
+            "max_fen": 2025
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 1923,
+            "max_fen": 1963
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002487",
+        "name": "大金重工",
+        "price": 2603,
+        "amount": 1100247304.29,
+        "position": 9.034608378870674,
+        "vr5": 3.1750444762183374,
+        "prior_close": 2366,
+        "median60": 2974.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 2473,
+            "max_fen": 2524
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 2525,
+            "max_fen": 2550
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 2421,
+            "max_fen": 2472
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002491",
+        "name": "通鼎互联",
+        "price": 1231,
+        "amount": 876019216.47,
+        "position": 12.855740922473013,
+        "vr5": 0.8637202967876468,
+        "prior_close": 1119,
+        "median60": 1370.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1170,
+            "max_fen": 1194
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 1195,
+            "max_fen": 1206
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 1145,
+            "max_fen": 1169
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002579",
+        "name": "中京电子",
+        "price": 1394,
+        "amount": 798590571.32,
+        "position": 28.244274809160306,
+        "vr5": 0.9316240126495868,
+        "prior_close": 1267,
+        "median60": 1501.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1325,
+            "max_fen": 1352
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 1353,
+            "max_fen": 1366
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 1297,
+            "max_fen": 1324
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603256",
+        "name": "宏和科技",
+        "price": 6556,
+        "amount": 740418264.0,
+        "position": 8.087706685837526,
+        "vr5": 1.2220801002271182,
+        "prior_close": 5960,
+        "median60": 7648.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 6229,
+            "max_fen": 6359
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 6360,
+            "max_fen": 6424
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 6098,
+            "max_fen": 6228
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603026",
+        "name": "石大胜华",
+        "price": 4498,
+        "amount": 499544067.0,
+        "position": 29.181494661921707,
+        "vr5": 3.350991788416879,
+        "prior_close": 4089,
+        "median60": 4401.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 4274,
+            "max_fen": 4363
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 4364,
+            "max_fen": 4408
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 4184,
+            "max_fen": 4273
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "600371",
+        "name": "万向德农",
+        "price": 1146,
+        "amount": 304654921.0,
+        "position": 31.181318681318682,
+        "vr5": 1.128621659259653,
+        "prior_close": 1042,
+        "median60": 1206.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1089,
+            "max_fen": 1111
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 1112,
+            "max_fen": 1123
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 1066,
+            "max_fen": 1088
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603976",
+        "name": "正川股份",
+        "price": 2200,
+        "amount": 214946970.0,
+        "position": 23.997412677878398,
+        "vr5": 2.067554301326863,
+        "prior_close": 2000,
+        "median60": 2821.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 2090,
+            "max_fen": 2133
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 2134,
+            "max_fen": 2155
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 2046,
+            "max_fen": 2089
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "605006",
+        "name": "山东玻纤",
+        "price": 1073,
+        "amount": 203294972.0,
+        "position": 20.0374531835206,
+        "vr5": 2.7883256891008523,
+        "prior_close": 975,
+        "median60": 1175.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1020,
+            "max_fen": 1040
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 1041,
+            "max_fen": 1051
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 998,
+            "max_fen": 1019
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603115",
+        "name": "海星股份",
+        "price": 3652,
+        "amount": 194681312.0,
+        "position": 8.755324183625177,
+        "vr5": 1.590980455537213,
+        "prior_close": 3320,
+        "median60": 4259.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 3470,
+            "max_fen": 3542
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 3543,
+            "max_fen": 3578
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 3397,
+            "max_fen": 3469
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603826",
+        "name": "坤彩科技",
+        "price": 1151,
+        "amount": 190897169.0,
+        "position": 26.237623762376238,
+        "vr5": 3.326289367105755,
+        "prior_close": 1046,
+        "median60": 1224.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1094,
+            "max_fen": 1116
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 1117,
+            "max_fen": 1127
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 1071,
+            "max_fen": 1093
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002522",
+        "name": "浙江众成",
+        "price": 463,
+        "amount": 188501676.79,
+        "position": 39.39393939393939,
+        "vr5": 1.8373331735684169,
+        "prior_close": 421,
+        "median60": 467.5,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 440,
+            "max_fen": 449
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 450,
+            "max_fen": 453
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 431,
+            "max_fen": 439
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603261",
+        "name": "立航科技",
+        "price": 4334,
+        "amount": 174937678.0,
+        "position": 24.00594574507618,
+        "vr5": 3.6943961075163454,
+        "prior_close": 3940,
+        "median60": 4923.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 4118,
+            "max_fen": 4203
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 4204,
+            "max_fen": 4247
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 4031,
+            "max_fen": 4117
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "600241",
+        "name": "时代万恒",
+        "price": 733,
+        "amount": 107698303.0,
+        "position": 9.124087591240876,
+        "vr5": 0.7590238119290648,
+        "prior_close": 666,
+        "median60": 805.0,
+        "observations": 60,
+        "C": true,
+        "C_more": true,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 697,
+            "max_fen": 711
+          },
+          {
+            "tier": 2,
+            "source": "C 扩展",
+            "min_fen": 712,
+            "max_fen": 718
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 682,
+            "max_fen": 696
+          }
+        ],
+        "notes": ""
+      }
+    ],
+    "watch_only": [],
+    "state": "C 优先，N7 补位",
+    "capacity": 2
+  }
+}
