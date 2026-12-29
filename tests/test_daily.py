@@ -175,7 +175,12 @@ class Continuity(unittest.TestCase):
         def fore(cal, day, previous):
             snap = daily.read(daily.ROOT / "reports" / (D+".json"))["fore"]
             return fore_account.attach(dict(snap, date=day), previous, {})
-        with tempfile.TemporaryDirectory() as tmp, patch.object(daily.fore_feed,"scan",side_effect=fore), \
+        def rebound(cal, day, previous):
+            return daily.rebound41.advance(previous, day, {}, dict(
+                candidates=[], previous_breadth=.38, breadth=.40,
+                phase="环境关闭", universe=3000))
+        with patch.object(daily.rebound41,"scan",side_effect=rebound), \
+             tempfile.TemporaryDirectory() as tmp, patch.object(daily.fore_feed,"scan",side_effect=fore), \
              patch.object(market,"verified_snapshot",return_value={}), \
              patch.object(market,"scan_market",side_effect=data):
             root = Path(tmp)
@@ -183,6 +188,7 @@ class Continuity(unittest.TestCase):
             first = daily.update(root,Calendar(),N2)
             self.assertTrue(daily.read(root/"reports"/(N+".json"))["recovered"])
             self.assertEqual(first["simulation"]["guard"]["exits"][0]["entry"],N)
+            self.assertEqual(first["rebound41"]["account"]["equity"], 200000)
             self.assertEqual(first,daily.update(root,Calendar(),N2))
             daily.check(root,Calendar())
 
