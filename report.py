@@ -5,6 +5,7 @@ from opening_prices import price_band
 import fore_account
 import fore_report
 import rebound41
+import swing
 
 # Historical comparisons are fixed at the introduction of the three variants.
 HISTORY = {
@@ -214,6 +215,12 @@ def render(view, home=False):
     title = "机构净买、首板低开与龙空龙日报" if fore else "机构净买与龙空龙日报"
     if rb:
         title = "机构净买、首板低开、龙空龙与龙回头 V4.1 日报"
+    sw = view.get("swing")
+    order = (sw or {}).get("account",{}).get("order")
+    if sw:
+        title = title.removesuffix(" 日报")+"、动态回调波段日报"
+        pending = pending or sw.get("error")
+        if order: codes.add(order["code"])
     count = f"已核验范围共 **{len(codes)} 只**条件预选" if codes else "**已核验范围无预选**"
     lines = [f"# {title} · {day}", "",
              f"> **{execution} 开盘**　｜　{count}　｜　"+("部分数据待核验" if pending else "已核验"), ""]
@@ -252,6 +259,10 @@ def render(view, home=False):
             params.append([rebound41.NAME,"原版优先，两类补位","广度 "+format(rb["breadth"],".2%"),
                            str(len(rb["account"]["positions"]))+"/4",rb["capacity"],
                            "+2.87%","58.40%","+63.63%","−4.35%","2.44"])
+    if sw:
+        data.append([swing.NAME+"（103笔）","—",swing.status(sw),order["name"] if order else ("待核验" if sw.get("error") else "无")])
+        if not sw.get("error"):
+            params.append([swing.NAME,"近 5 组","宽度 "+format(sw["width"],".2%"),str(len(sw["account"]["positions"]))+"/5",int(bool(order)),"+3.21%","61.17%","+63.31%","−5.40%","1.71"])
     lines += table(["策略","近期均值","运行状态","次日预选"],data)
     lines += table(["版本","分支","低开开关","持仓","可新增上限","回测均笔","胜率","账户收益","最大回撤","夏普"],params)
     lines += ["近期均值只取截至当日已平仓的 B、W 模拟交易。均值 ≤0 暂停低开分支，转正恢复。高频版没有独立窗口，S、Z 继续筛选。", "",
@@ -294,7 +305,7 @@ def render(view, home=False):
         lines += ["## 龙空龙 V9.4-Pro+行业", "", "日线待核验，暂不发布龙空龙候选。", ""]
     links = f"[交易规则]({rules}) · [当日 JSON]({prefix}{day}.json) · [历史日报]({prefix or './'})"
     if view.get("institution_error"):
-        return "\n".join(lines + [links, ""])
+        return "\n".join(lines + swing.section(sw,table) + [links, ""])
     lines += ["## 机构净买分支参数","",
               "沪深主板非 ST，同一榜期机构净买严格超过 2,000 万元，其他有效榜期无净卖。S、W、Z 按合格买额排序，B 按净额排序。",""]
     lines += table(["顺位 / 来源","盘后条件","开盘条件"],[[tag+" · "+ROUTES[tag],*rule] for tag,rule in RULES.items()])
@@ -307,5 +318,5 @@ def render(view, home=False):
         lines += ["## 模拟持仓",""]+table(["版本","代码","名称","分支","买入日","股数","退出"],held)
     lines += ["<details><summary>近期低开分支的模拟平仓记录</summary>",""]
     lines += table(["平仓日","单笔净收益"],[[d,f"{ret:+.2%}"] for d,ret in reversed(view["tracker"]["sample"])])
-    lines += ["</details>", "", links, ""]
+    lines += ["</details>", ""] + swing.section(sw,table) + [links, ""]
     return "\n".join(lines)

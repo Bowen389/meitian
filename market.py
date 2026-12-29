@@ -133,7 +133,7 @@ def validate(day, snap):
     return isolated
 
 
-def unpack(data, day):
+def unpack(data, day, broad=False):
     ymd = day.replace("-", "")
     rows = []
     with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -151,7 +151,7 @@ def unpack(data, day):
                 if close <= 0:
                     continue
                 valid += 1
-                if not (code.startswith(engine.MAIN) and (market=="sz") == code.startswith("0")):
+                if not (code.startswith(engine.MAIN + (("688","300","301") if broad else ())) and (market=="sz") == code.startswith(("0","3"))):
                     continue
                 name = rec[40:72].split(b"\0")[0].decode("gbk").strip()
                 vol = struct.unpack_from("<Q",md,idx+56)[0]
@@ -162,9 +162,9 @@ def unpack(data, day):
     return rows
 
 
-def package(day):
+def package(day, broad=False):
     ROOT.mkdir(parents=True,exist_ok=True)
-    path = ROOT / (day+".csv")
+    path = ROOT / (("swing-" if broad else "")+day+".csv")
     if path.is_file():
         return path
     url = "https://www.tdx.com.cn/products/data/data/g4day/"+day.replace("-","")+".zip"
@@ -172,7 +172,7 @@ def package(day):
         try:
             r = requests.get(url, timeout=40, headers={"User-Agent":"Mozilla/5.0"})
             r.raise_for_status()
-            rows = unpack(r.content,day)
+            rows = unpack(r.content,day,True) if broad else unpack(r.content,day)
             break
         except (requests.RequestException,ValueError,zipfile.BadZipFile,KeyError,struct.error):
             if attempt == 2:
