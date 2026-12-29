@@ -59,16 +59,6 @@
       "code": "000610",
       "name": "*ST西旅",
       "why": "买榜席位数不符"
-    },
-    {
-      "code": "002269",
-      "name": "美邦服饰",
-      "why": "卖榜席位数不符"
-    },
-    {
-      "code": "003016",
-      "name": "欣贺股份",
-      "why": "卖榜席位数不符"
     }
   ],
   "rejected": [
@@ -342,7 +332,431 @@
   "watch_only": [],
   "fore": {
     "date": "2026-12-29",
-    "error": "首板数据待核验"
+    "market": {
+      "universe": 3047,
+      "touched": 67,
+      "sealed": 52,
+      "failed": 15,
+      "rate": 22.388059701492537,
+      "breadth": 56.31768953068592,
+      "down": 0.5251066622907778,
+      "change": 0.47003238614401227,
+      "rate_prev": 25.454545454545453,
+      "ma20": -3.067555150063417,
+      "slope20": 0.21985614263932973,
+      "strong": false,
+      "quad": "Q3"
+    },
+    "first_boards": 44,
+    "insufficient": [],
+    "candidates": [
+      {
+        "code": "601579",
+        "name": "会稽山",
+        "price": 2342,
+        "amount": 594881471.0,
+        "position": 24.64698331193838,
+        "vr5": 0.6811670604476219,
+        "prior_close": 2129,
+        "median60": 2307.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "601858",
+        "name": "中国科传",
+        "price": 1838,
+        "amount": 455401425.0,
+        "position": 25.68659127625202,
+        "vr5": 1.8267267822374005,
+        "prior_close": 1671,
+        "median60": 1771.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "000402",
+        "name": "金 融 街",
+        "price": 168,
+        "amount": 265495944.18,
+        "position": 15.384615384615385,
+        "vr5": 2.167456516343838,
+        "prior_close": 153,
+        "median60": 204.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true
+      },
+      {
+        "code": "605255",
+        "name": "天普股份",
+        "price": 2710,
+        "amount": 223701275.0,
+        "position": 9.527498063516655,
+        "vr5": 56.983779615004934,
+        "prior_close": 2464,
+        "median60": 5390,
+        "observations": 57,
+        "C": true,
+        "C_more": false,
+        "N7": true
+      },
+      {
+        "code": "605188",
+        "name": "国光连锁",
+        "price": 1091,
+        "amount": 219190673.0,
+        "position": 37.5,
+        "vr5": 0.7498713012676201,
+        "prior_close": 992,
+        "median60": 1144.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "003004",
+        "name": "声迅股份",
+        "price": 4105,
+        "amount": 210585566.7,
+        "position": 22.535211267605632,
+        "vr5": 1.4870047850759378,
+        "prior_close": 3732,
+        "median60": 4628.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "002593",
+        "name": "日上集团",
+        "price": 391,
+        "amount": 184890357.73,
+        "position": 19.696969696969695,
+        "vr5": 4.131134163257928,
+        "prior_close": 355,
+        "median60": 404.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true
+      },
+      {
+        "code": "600706",
+        "name": "曲江文旅",
+        "price": 622,
+        "amount": 181731889.0,
+        "position": 25.092250922509226,
+        "vr5": 1.973029855492276,
+        "prior_close": 565,
+        "median60": 697.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "605398",
+        "name": "新炬网络",
+        "price": 2108,
+        "amount": 125279825.0,
+        "position": 32.74582560296846,
+        "vr5": 1.123439426391542,
+        "prior_close": 1916,
+        "median60": 2236.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "002989",
+        "name": "中天精装",
+        "price": 1705,
+        "amount": 103484918.0,
+        "position": 19.707207207207208,
+        "vr5": 2.7429601686159732,
+        "prior_close": 1550,
+        "median60": 1815.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true
+      }
+    ],
+    "account": {
+      "cash": 30000.0,
+      "positions": {},
+      "equity": 30000.0
+    },
+    "orders": [],
+    "exits": [],
+    "opening_plan": [
+      {
+        "code": "601579",
+        "name": "会稽山",
+        "price": 2342,
+        "amount": 594881471.0,
+        "position": 24.64698331193838,
+        "vr5": 0.6811670604476219,
+        "prior_close": 2129,
+        "median60": 2307.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 2225,
+            "max_fen": 2271
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "601858",
+        "name": "中国科传",
+        "price": 1838,
+        "amount": 455401425.0,
+        "position": 25.68659127625202,
+        "vr5": 1.8267267822374005,
+        "prior_close": 1671,
+        "median60": 1771.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 1747,
+            "max_fen": 1782
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "000402",
+        "name": "金 融 街",
+        "price": 168,
+        "amount": 265495944.18,
+        "position": 15.384615384615385,
+        "vr5": 2.167456516343838,
+        "prior_close": 153,
+        "median60": 204.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 160,
+            "max_fen": 162
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 157,
+            "max_fen": 159
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "605255",
+        "name": "天普股份",
+        "price": 2710,
+        "amount": 223701275.0,
+        "position": 9.527498063516655,
+        "vr5": 56.983779615004934,
+        "prior_close": 2464,
+        "median60": 5390,
+        "observations": 57,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 2575,
+            "max_fen": 2628
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 2521,
+            "max_fen": 2574
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "605188",
+        "name": "国光连锁",
+        "price": 1091,
+        "amount": 219190673.0,
+        "position": 37.5,
+        "vr5": 0.7498713012676201,
+        "prior_close": 992,
+        "median60": 1144.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 1037,
+            "max_fen": 1058
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "003004",
+        "name": "声迅股份",
+        "price": 4105,
+        "amount": 210585566.7,
+        "position": 22.535211267605632,
+        "vr5": 1.4870047850759378,
+        "prior_close": 3732,
+        "median60": 4628.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 3900,
+            "max_fen": 3981
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002593",
+        "name": "日上集团",
+        "price": 391,
+        "amount": 184890357.73,
+        "position": 19.696969696969695,
+        "vr5": 4.131134163257928,
+        "prior_close": 355,
+        "median60": 404.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 372,
+            "max_fen": 379
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 364,
+            "max_fen": 371
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "600706",
+        "name": "曲江文旅",
+        "price": 622,
+        "amount": 181731889.0,
+        "position": 25.092250922509226,
+        "vr5": 1.973029855492276,
+        "prior_close": 565,
+        "median60": 697.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 591,
+            "max_fen": 603
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "605398",
+        "name": "新炬网络",
+        "price": 2108,
+        "amount": 125279825.0,
+        "position": 32.74582560296846,
+        "vr5": 1.123439426391542,
+        "prior_close": 1916,
+        "median60": 2236.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 2003,
+            "max_fen": 2044
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002989",
+        "name": "中天精装",
+        "price": 1705,
+        "amount": 103484918.0,
+        "position": 19.707207207207208,
+        "vr5": 2.7429601686159732,
+        "prior_close": 1550,
+        "median60": 1815.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1620,
+            "max_fen": 1653
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 1586,
+            "max_fen": 1619
+          }
+        ],
+        "notes": ""
+      }
+    ],
+    "watch_only": [],
+    "state": "C 优先，N7 补位",
+    "capacity": 2
   },
   "rebound41": {
     "date": "2026-12-29",
