@@ -4,6 +4,7 @@ from engine import MODELS, ROUTES, MAX_ORDERS, MAX_HOLDINGS
 from opening_prices import price_band
 import fore_account
 import fore_report
+import rebound41
 
 # Historical comparisons are fixed at the introduction of the three variants.
 HISTORY = {
@@ -204,9 +205,15 @@ def render(view, home=False):
         codes.update(r["code"] for r in dr["candidates"])
     partial = view.get("institution_error") or (fore or {}).get("error") or view.get("dragon_error")
     pending = partial or view["issues"] or view.get("retry_pending") or (fore or {}).get("retry_pending")
+    rb = view.get("rebound41")
+    if rb:
+        codes.update(r["code"] for r in rb.get("opening_plan", []))
+        pending = pending or rb.get("error") or rb.get("retry_pending")
     prefix = "reports/" if home else ""
     rules = "RULES.md" if home else "../RULES.md"
     title = "机构净买、首板低开与龙空龙日报" if fore else "机构净买与龙空龙日报"
+    if rb:
+        title = "机构净买、首板低开、龙空龙与龙回头 V4.1 日报"
     count = f"已核验范围共 **{len(codes)} 只**条件预选" if codes else "**已核验范围无预选**"
     lines = [f"# {title} · {day}", "",
              f"> **{execution} 开盘**　｜　{count}　｜　"+("部分数据待核验" if pending else "已核验"), ""]
@@ -235,6 +242,16 @@ def render(view, home=False):
         data.append(["龙空龙 V9.4-Pro+行业", "—", dr["sentiment_phase"], picks])
     elif view.get("dragon_error"):
         data.append(["龙空龙 V9.4-Pro+行业", "—", "待核验", "待核验"])
+    if rb:
+        if rb.get("error"):
+            data.append([rebound41.NAME,"—","待核验","待核验"])
+        else:
+            names41 = "、".join(p["name"] for p in rb["opening_plan"]) or "无"
+            status = "待复核" if rb.get("retry_pending") else rb["phase"]
+            data.append([rebound41.NAME+"（238笔）","—",status,names41])
+            params.append([rebound41.NAME,"原版优先，两类补位","广度 "+format(rb["breadth"],".2%"),
+                           str(len(rb["account"]["positions"]))+"/4",rb["capacity"],
+                           "+2.87%","58.40%","+63.63%","−4.35%","2.44"])
     lines += table(["策略","近期均值","运行状态","次日预选"],data)
     lines += table(["版本","分支","低开开关","持仓","可新增上限","回测均笔","胜率","账户收益","最大回撤","夏普"],params)
     lines += ["近期均值只取截至当日已平仓的 B、W 模拟交易。均值 ≤0 暂停低开分支，转正恢复。高频版没有独立窗口，S、Z 继续筛选。", "",
@@ -242,6 +259,10 @@ def render(view, home=False):
     if fore:
         lines += ["FORE C＋N7 独立模拟，3 万元起步，每笔含费最多 1 万元，最多 3 仓。"
                   "四个账户各自每日最多 2 单，回测收益不能相加。", ""]
+    if rb:
+        lines = [s.replace("上表四个模拟账户","上表各模拟账户").replace("四个账户各自","各账户")
+                 .replace("低开开关","开关 / 环境") for s in lines]
+        lines += ["龙回头 V4.1 独立模拟，20 万元起步，每笔最多 2 万元，最多 4 仓。历史指标含费、未计滑点。",""]
     if view["issues"]:
         issues = "、".join(r["code"]+" "+r.get("name","")+"（"+r["why"]+"）" for r in view["issues"])
         lines += ["> 机构净买只统计已核验范围。已隔离 "+cell(issues)+"。",""]
@@ -250,6 +271,8 @@ def render(view, home=False):
     if view.get("estimated_actions"):
         lines += ["> 以下除权按参考前收差额估算　"+"、".join(view["estimated_actions"]),""]
     lines += [f"## {execution} 次日预选", ""]
+    if rb:
+        lines += rebound41.section(rb, table)
     if fore:
         lines += fore_report.section(fore, table, cell)
         lines += ["### 机构净买 · 精选、均衡、高频", ""]

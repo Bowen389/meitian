@@ -12,6 +12,7 @@ import engine
 import market
 import report
 import fore_feed
+import rebound41
 from sessions import calendar
 
 ROOT = Path(__file__).resolve().parent
@@ -158,6 +159,15 @@ def combined(cal, day, previous, saved, recovered=False):
             view["fore"] = dict(prior, retry_pending=True)
         else:
             view["fore"] = dict(date=day, error="首板数据待核验")
+    if day >= rebound41.START:
+        try:
+            prior = (previous or {}).get("rebound41") if day > rebound41.START else None
+            view["rebound41"] = rebound41.scan(cal, day, prior)
+        except Exception:
+            logging.exception("%s 龙回头待核验", day)
+            old = saved.get("rebound41", {})
+            view["rebound41"] = (dict(old, retry_pending=True) if old.get("account")
+                                 else dict(date=day, error="龙回头数据待核验"))
     return report.prepare(view, next_day(cal, day))
 
 
@@ -170,7 +180,7 @@ def update(root, cal, day):
     while pending[-1] > engine.ANCHOR:
         prev = cal.previous_session(pending[-1]).date().isoformat()
         saved = read(directory / (prev+".json"))
-        if complete(saved):
+        if complete(saved) and (prev < rebound41.START or saved.get("rebound41", {}).get("account")):
             if saved["date"] != prev or saved["tracker"]["date"] != prev or saved["fore"]["date"] != prev:
                 raise ValueError("历史账本日期不一致")
             prior = saved
@@ -199,6 +209,9 @@ def check(root,cal):
         raise ValueError("首板日报缺失或日期不一致")
     if view.get("dragon") and view["dragon"].get("date") != day:
         raise ValueError("龙空龙日报日期不一致")
+    rb = view.get("rebound41")
+    if rb and (rb.get("date") != day or not rb.get("account") or rb.get("retry_pending")):
+        raise RuntimeError("龙回头 V4.1 等待复核")
     if check_view != view or set(view["strategies"]) != expected:
         raise ValueError("预选与版本状态不一致")
     if read(directory/(day+".json"))!=view:
