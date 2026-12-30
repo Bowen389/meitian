@@ -16,6 +16,7 @@ import rebound41
 import swing
 import breaktop
 import pullback
+import etf_v4
 from sessions import calendar
 
 ROOT = Path(__file__).resolve().parent
@@ -191,6 +192,20 @@ def combined(cal, day, previous, saved, recovered=False):
         except Exception:
             logging.exception("%s 反包待核验", day)
             view["pullback"] = dict(date=day, error="反包待核验")
+    if day >= etf_v4.START:
+        prior = (previous or {}).get("etf_v4")
+        if prior and prior.get("error"):
+            prior = prior.get("checkpoint")
+        try:
+            first = cal.next_session(prior["date"]) if prior else etf_v4.START
+            for session in cal.sessions_in_range(first, day):
+                prior = etf_v4.scan(cal, session.date().isoformat(), prior)
+            view["etf_v4"] = prior
+        except Exception:
+            logging.exception("%s ETF 待核验", day)
+            old = saved.get("etf_v4")
+            view["etf_v4"] = (old if old and not old.get("error") else
+                              dict(date=day,error="ETF 待核验",checkpoint=prior))
     return report.prepare(view, next_day(cal, day))
 
 
