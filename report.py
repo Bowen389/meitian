@@ -6,6 +6,7 @@ import fore_account
 import fore_report
 import rebound41
 import swing
+import breaktop
 
 # Historical comparisons are fixed at the introduction of the three variants.
 HISTORY = {
@@ -221,6 +222,11 @@ def render(view, home=False):
         title = title.removesuffix(" 日报")+"、动态回调波段日报"
         pending = pending or sw.get("error")
         if order: codes.add(order["code"])
+    bt = view.get("breaktop")
+    if bt:
+        title = title.removesuffix("日报").rstrip()+"、断板高开过顶 V1 日报"
+        codes.update(r["code"] for r in bt.get("opening_plan", []))
+        pending = pending or bt.get("error") or bt.get("retry_pending")
     count = f"已核验范围共 **{len(codes)} 只**条件预选" if codes else "**已核验范围无预选**"
     lines = [f"# {title} · {day}", "",
              f"> **{execution} 开盘**　｜　{count}　｜　"+("部分数据待核验" if pending else "已核验"), ""]
@@ -263,16 +269,25 @@ def render(view, home=False):
         data.append([swing.NAME+"（103笔）","—",swing.status(sw),order["name"] if order else ("待核验" if sw.get("error") else "无")])
         if not sw.get("error"):
             params.append([swing.NAME,"近 5 组","宽度 "+format(sw["width"],".2%"),str(len(sw["account"]["positions"]))+"/5",int(bool(order)),"+3.21%","61.17%","+63.31%","−5.40%","1.71"])
+    if bt:
+        if bt.get("error"):
+            data.append([breaktop.NAME,"—","待核验","待核验"])
+        else:
+            status = "待复核" if bt.get("retry_pending") else bt["phase"]
+            picks = "、".join(r["name"] for r in bt["opening_plan"]) or "无"
+            data.append([breaktop.NAME+"（19笔）","—",status,picks])
+            params.append([breaktop.NAME,"二板及以上断板","广度 "+format(bt["breadth"],".2%"),
+                           len(bt["account"]["positions"]),bt["capacity"],
+                           "+6.80%","84.21%","+11.47%","−0.63%","1.70"])
     lines += table(["策略","近期均值","运行状态","次日预选"],data)
-    lines += table(["版本","分支","低开开关","持仓","可新增上限","回测均笔","胜率","账户收益","最大回撤","夏普"],params)
+    gate_name = "开关 / 环境" if rb or bt else "低开开关"
+    lines += table(["版本","分支",gate_name,"持仓","可新增上限","回测均笔","胜率","账户收益","最大回撤","夏普"],params)
     lines += ["近期均值只取截至当日已平仓的 B、W 模拟交易。均值 ≤0 暂停低开分支，转正恢复。高频版没有独立窗口，S、Z 继续筛选。", "",
-              "上表四个模拟账户的笔数与回测指标固定为 2024-01-02 至 2026-12-25 含费结果。机构三版各 20 万元，每笔最多 2 万元，最多 5 仓。",""]
+              "机构三版、FORE 和龙回头 V4.1 采用 2024-01-02 至 2026-12-25 含费结果。机构三版各 20 万元，每笔最多 2 万元，最多 5 仓。",""]
     if fore:
         lines += ["FORE C＋N7 独立模拟，3 万元起步，每笔含费最多 1 万元，最多 3 仓。"
-                  "四个账户各自每日最多 2 单，回测收益不能相加。", ""]
+                  "机构三版和 FORE 每日各最多 2 单，回测收益不能相加。", ""]
     if rb:
-        lines = [s.replace("上表四个模拟账户","上表各模拟账户").replace("四个账户各自","各账户")
-                 .replace("低开开关","开关 / 环境") for s in lines]
         lines += ["龙回头 V4.1 独立模拟，20 万元起步，每笔最多 2 万元，最多 4 仓。历史指标含费、未计滑点。",""]
     if view["issues"]:
         issues = "、".join(r["code"]+" "+r.get("name","")+"（"+r["why"]+"）" for r in view["issues"])
@@ -304,8 +319,9 @@ def render(view, home=False):
     if view.get("dragon_error"):
         lines += ["## 龙空龙 V9.4-Pro+行业", "", "日线待核验，暂不发布龙空龙候选。", ""]
     links = f"[交易规则]({rules}) · [当日 JSON]({prefix}{day}.json) · [历史日报]({prefix or './'})"
+    tail = swing.section(sw, table) + breaktop.section(bt, table) + [links, ""]
     if view.get("institution_error"):
-        return "\n".join(lines + swing.section(sw,table) + [links, ""])
+        return "\n".join(lines + tail)
     lines += ["## 机构净买分支参数","",
               "沪深主板非 ST，同一榜期机构净买严格超过 2,000 万元，其他有效榜期无净卖。S、W、Z 按合格买额排序，B 按净额排序。",""]
     lines += table(["顺位 / 来源","盘后条件","开盘条件"],[[tag+" · "+ROUTES[tag],*rule] for tag,rule in RULES.items()])
@@ -318,5 +334,5 @@ def render(view, home=False):
         lines += ["## 模拟持仓",""]+table(["版本","代码","名称","分支","买入日","股数","退出"],held)
     lines += ["<details><summary>近期低开分支的模拟平仓记录</summary>",""]
     lines += table(["平仓日","单笔净收益"],[[d,f"{ret:+.2%}"] for d,ret in reversed(view["tracker"]["sample"])])
-    lines += ["</details>", ""] + swing.section(sw,table) + [links, ""]
+    lines += ["</details>", ""] + tail
     return "\n".join(lines)

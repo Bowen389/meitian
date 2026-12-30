@@ -14,6 +14,7 @@ import report
 import fore_feed
 import rebound41
 import swing
+import breaktop
 from sessions import calendar
 
 ROOT = Path(__file__).resolve().parent
@@ -175,6 +176,14 @@ def combined(cal, day, previous, saved, recovered=False):
         except Exception:
             logging.exception("%s 波段待核验",day)
             view["swing"] = dict(date=day,error="波段待核验")
+    if day >= breaktop.START:
+        try:
+            view["breaktop"] = breaktop.scan(cal, day, (previous or {}).get("breaktop"))
+        except Exception:
+            logging.exception("%s 断板高开过顶待核验", day)
+            old = saved.get("breaktop", {})
+            view["breaktop"] = (dict(old, retry_pending=True) if old.get("account")
+                                else dict(date=day, error="断板 V1 数据待核验"))
     return report.prepare(view, next_day(cal, day))
 
 
@@ -187,7 +196,10 @@ def update(root, cal, day):
     while pending[-1] > engine.ANCHOR:
         prev = cal.previous_session(pending[-1]).date().isoformat()
         saved = read(directory / (prev+".json"))
-        if complete(saved) and (prev < swing.START or saved.get("swing",{}).get("account")) and (prev < rebound41.START or saved.get("rebound41", {}).get("account")):
+        if (complete(saved)
+                and (prev < swing.START or saved.get("swing", {}).get("account"))
+                and (prev < rebound41.START or saved.get("rebound41", {}).get("account"))
+                and (prev < breaktop.START or saved.get("breaktop", {}).get("account"))):
             if saved["date"] != prev or saved["tracker"]["date"] != prev or saved["fore"]["date"] != prev:
                 raise ValueError("历史账本日期不一致")
             prior = saved
@@ -216,6 +228,10 @@ def check(root,cal):
         raise ValueError("首板日报缺失或日期不一致")
     if view.get("dragon") and view["dragon"].get("date") != day:
         raise ValueError("龙空龙日报日期不一致")
+    bt = view.get("breaktop", {})
+    if day >= breaktop.START and (bt.get("date") != day or not bt.get("account")
+                                  or bt.get("retry_pending")):
+        raise RuntimeError("断板高开过顶 V1 等待复核")
     sw = view.get("swing")
     if sw and (sw.get("date") != day or not sw.get("account")):
         raise RuntimeError("波段待核验")
