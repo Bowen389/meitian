@@ -15,6 +15,7 @@ import fore_feed
 import rebound41
 import swing
 import breaktop
+import pullback
 from sessions import calendar
 
 ROOT = Path(__file__).resolve().parent
@@ -184,6 +185,12 @@ def combined(cal, day, previous, saved, recovered=False):
             old = saved.get("breaktop", {})
             view["breaktop"] = (dict(old, retry_pending=True) if old.get("account")
                                 else dict(date=day, error="断板 V1 数据待核验"))
+    if day >= pullback.START:
+        try:
+            view["pullback"] = pullback.scan(cal, day, (previous or {}).get("pullback"))
+        except Exception:
+            logging.exception("%s 反包待核验", day)
+            view["pullback"] = dict(date=day, error="反包待核验")
     return report.prepare(view, next_day(cal, day))
 
 
@@ -199,6 +206,7 @@ def update(root, cal, day):
         if (complete(saved)
                 and (prev < swing.START or saved.get("swing", {}).get("account"))
                 and (prev < rebound41.START or saved.get("rebound41", {}).get("account"))
+                and (prev < pullback.START or saved.get("pullback", {}).get("account"))
                 and (prev < breaktop.START or saved.get("breaktop", {}).get("account"))):
             if saved["date"] != prev or saved["tracker"]["date"] != prev or saved["fore"]["date"] != prev:
                 raise ValueError("历史账本日期不一致")
@@ -228,6 +236,9 @@ def check(root,cal):
         raise ValueError("首板日报缺失或日期不一致")
     if view.get("dragon") and view["dragon"].get("date") != day:
         raise ValueError("龙空龙日报日期不一致")
+    pb = view.get("pullback", {})
+    if day >= pullback.START and (pb.get("date") != day or not pb.get("account")):
+        raise RuntimeError("反包待核验")
     bt = view.get("breaktop", {})
     if day >= breaktop.START and (bt.get("date") != day or not bt.get("account")
                                   or bt.get("retry_pending")):

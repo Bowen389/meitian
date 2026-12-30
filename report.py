@@ -7,6 +7,7 @@ import fore_report
 import rebound41
 import swing
 import breaktop
+import pullback
 
 # Historical comparisons are fixed at the introduction of the three variants.
 HISTORY = {
@@ -227,9 +228,14 @@ def render(view, home=False):
         title = title.removesuffix("日报").rstrip()+"、断板高开过顶 V1 日报"
         codes.update(r["code"] for r in bt.get("opening_plan", []))
         pending = pending or bt.get("error") or bt.get("retry_pending")
+    pb = view.get("pullback")
+    if pb:
+        title = title.removesuffix("日报").rstrip()+"、反包 V4 扩展版日报"
+        codes.update(r["code"] for r in pb.get("orders", []))
+        pending = pending or pb.get("error")
     count = f"已核验范围共 **{len(codes)} 只**条件预选" if codes else "**已核验范围无预选**"
     lines = [f"# {title} · {day}", "",
-             f"> **{execution} 开盘**　｜　{count}　｜　"+("部分数据待核验" if pending else "已核验"), ""]
+             f"> **{execution} {'交易计划' if pb else '开盘'}**　｜　{count}　｜　"+("部分数据待核验" if pending else "已核验"), ""]
     if view.get("retry_pending"):
         lines += ["> 本次复核未完成。保留同日上一次成功扫描的结果，等待补扫。",""]
     data = []
@@ -279,6 +285,15 @@ def render(view, home=False):
             params.append([breaktop.NAME,"二板及以上断板","广度 "+format(bt["breadth"],".2%"),
                            len(bt["account"]["positions"]),bt["capacity"],
                            "+6.80%","84.21%","+11.47%","−0.63%","1.70"])
+    if pb:
+        if pb.get("error"):
+            data.append([pullback.NAME,"—","待核验","待核验"])
+        else:
+            picks = "、".join(r["name"] for r in pb["orders"]) or "无"
+            held = len(pb["account"]["positions"])
+            data.append([pullback.NAME+"（116笔）","—","盘中突破",picks])
+            params.append([pullback.NAME,"三日均额 ≥30%","广度 "+format(pb["breadth"],".2%"),
+                           f"{held}/5",min(2,5-held),"+2.49%","67.24%","+55.77%","−2.56%","2.86"])
     lines += table(["策略","近期均值","运行状态","次日预选"],data)
     gate_name = "开关 / 环境" if rb or bt else "低开开关"
     lines += table(["版本","分支",gate_name,"持仓","可新增上限","回测均笔","胜率","账户收益","最大回撤","夏普"],params)
@@ -319,7 +334,7 @@ def render(view, home=False):
     if view.get("dragon_error"):
         lines += ["## 龙空龙 V9.4-Pro+行业", "", "日线待核验，暂不发布龙空龙候选。", ""]
     links = f"[交易规则]({rules}) · [当日 JSON]({prefix}{day}.json) · [历史日报]({prefix or './'})"
-    tail = swing.section(sw, table) + breaktop.section(bt, table) + [links, ""]
+    tail = swing.section(sw, table) + breaktop.section(bt, table) + pullback.section(pb, table, execution) + [links, ""]
     if view.get("institution_error"):
         return "\n".join(lines + tail)
     lines += ["## 机构净买分支参数","",
