@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import csv
+import logging
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
 import math
 from pathlib import Path
@@ -203,8 +204,13 @@ def scan_dragon(
     """
     if not days or days[-1] != day:
         raise ValueError("龙空龙日线窗口末尾日期与信号日不符")
-    code_to_sw, sw_to_name = load_sw_industries(sw_path)
-    codes, O, H, L, C, PC, AMT, VOL, ST, NAMES = _build_matrices(days, quotes_by_day)
+    return _scan_window(days, _build_matrices(days, quotes_by_day), load_sw_industries(sw_path))
+
+
+def _scan_window(days, matrices, industries, *, include_rs=True):
+    day = days[-1]
+    code_to_sw, sw_to_name = industries
+    codes, O, H, L, C, PC, AMT, VOL, ST, NAMES = matrices
     T, N = C.shape
     if N == 0 or T < 2:
         raise ValueError("龙空龙有效主板日线不足")
@@ -553,7 +559,7 @@ def scan_dragon(
         item["rank"] = rank
 
     p_today = pct_lines.get(t, {})
-    return {
+    result = {
         "version": DRAGON_HISTORY["version"],
         "date": day,
         "window_days": T,
@@ -569,3 +575,59 @@ def scan_dragon(
         "prev_raw_a": sorted(codes[j] for j in raw_A_prev),
         "candidates": candidates,
     }
+    if include_rs:
+        # Only replay prefixes in the current streak. Never use the next session after T.
+        def previous_plan(idx):
+            prefix = (codes, *(a[:idx+1] for a in matrices[1:]))
+            return _scan_window(days[:idx+1], prefix, industries, include_rs=False)["candidates"]
+
+        try:
+            result["rs"] = _rs_watch(matrices, pool_valid, boards, H_mkt, amt_pct, amt20,
+                                     lim_up, lim_dn, previous_plan)
+        except Exception:
+            logging.exception("R/S 附录待核验，保留龙空龙主线")
+            result["rs"] = {"status": "pending", "candidates": []}
+    return result
+
+
+def _rs_watch(matrices, valid, boards, heights, pct, avg, upper, lower, previous_plan):
+    """Return a separate watchlist. No next-day opening or intraday data is used."""
+    codes, op, high, _, close, pc, amount, _, st, names = matrices
+    t = len(close) - 1
+    if t < 62 or not valid[t].any() or not np.isfinite(pct[t-1]).any():
+        return {"status": "pending", "candidates": []}
+    mask = (valid[t] & (close[t] >= 300) & (avg[t] >= 3e7)
+            & (lower[t] < close[t]) & (close[t] < pc[t])
+            & (boards[t-1] >= 3) & (amount[t-1] >= 6e8) & (pct[t-1] >= 90))
+    qualified = np.flatnonzero(mask)
+    hits = set()
+    if len(qualified):
+        start = t - int(boards[t-1, qualified].max())
+        by_code = {codes[j]: j for j in qualified}
+        for idx in range(start, t):
+            for row in previous_plan(idx):
+                j = by_code.get(row["code"])
+                if j is None or idx < t - boards[t-1, j]:
+                    continue
+                if st[idx+1, j] or pc[idx+1, j] != close[idx, j]:
+                    continue
+                price = op[idx+1, j]
+                if (row["min_fen"] <= price <= row["max_fen"]
+                        or (row["has_struct"] and row["struct_min_fen"] <= price <= row["struct_max_fen"])):
+                    hits.add(j)
+    rows = []
+    for j in sorted(qualified, key=lambda j: (-int(boards[t-1, j]), -amount[t-1, j], codes[j])):
+        if j in hits:
+            continue
+        height = int(boards[t-1, j])
+        top = height == int(heights[t-1])
+        ref = int(close[t, j])
+        lo, hi = (1000, 1025) if top else (1025, 1050)
+        rows.append(dict(code=codes[j], name=names[t][j], group="R" if top else "S",
+                         height=height, amount_yi=round(float(amount[t-1, j])/1e8, 2),
+                         amount_pct=round(float(pct[t-1, j]), 1), close_fen=ref,
+                         change_pct=round(100*(ref/int(pc[t, j])-1), 2),
+                         touch=bool(high[t, j] == upper[t, j]),
+                         min_fen=(ref*lo+999)//1000, max_fen=(ref*hi-1)//1000,
+                         step_pct=3 if top else 1))
+    return {"status": "ok", "candidates": rows}

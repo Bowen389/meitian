@@ -119,6 +119,39 @@ def dragon_price_range(r):
     return band
 
 
+def render_rs(rs, execution):
+    lines = [f"### 龙空龙附录 · R/S 断板弱转强观察 · {execution}", "",
+             "> 仅作观察，不计入主线预选、顺位或模拟仓位。**触板回落**单独标记。", ""]
+    if rs.get("status") != "ok":
+        lines += ["R/S 日线或历史信号待核验，暂不列出候选。", ""]
+    else:
+        rows = rs["candidates"]
+        counts = {g: sum(r["group"] == g for r in rows) for g in ("R", "S")}
+        lines += [f'**R 最高板 {counts["R"]} 只　·　S 其他高标 {counts["S"]} 只**', ""]
+        if rows:
+            lines += table(
+                ["组别", "代码 / 名称", "末板 / 成交额", "断板表现", "收盘价", "次日开盘区间（元）", "盘中确认价"],
+                [[r["group"], f'{r["code"]} {r["name"]}',
+                  f'{r["height"]}板 · {r["amount_yi"]:.2f}亿（P{r["amount_pct"]:.1f}）',
+                  ("**触板回落**" if r["touch"] else "未触板") + f' {r["change_pct"]:+.2f}%',
+                  f'{r["close_fen"]/100:.2f}', f'{r["min_fen"]/100:.2f}–{r["max_fen"]/100:.2f}',
+                  f'开盘价 × {1+r["step_pct"]/100:.2f}'] for r in rows])
+            lines += ["开盘区间含两端。各组按表内顺序只跟踪首只符合开盘条件的股票，盘中未触发不递补。确认价向上取整到分，盘中严格超过才算触发。", ""]
+        else:
+            lines += ["本次无符合条件的 R/S 候选。", ""]
+    lines += ["<details><summary>R/S 观察规则与历史回测</summary>", "",
+              "昨日连续涨停至少三板，昨日成交额 ≥6 亿元且位于主板前 10%。今日断板收跌、未收跌停，收盘 ≥3 元、20 日均额 ≥3,000 万元。剔除本轮已触发 V9.4 主线的同股。", ""]
+    lines += table(["分支", "昨日地位", "次日开盘涨幅", "盘中确认价", "2025 年起笔数", "单笔均值", "胜率"], [
+        ["R", "最高板含并列", "0% 至不足 2.5%", "开盘价 × 1.03", 15, "+4.99%", "80.00%"],
+        ["S", "低于最高板", "2.5% 至不足 5%", "开盘价 × 1.01", 15, "+3.20%", "66.67%"],
+    ])
+    lines += [
+        "按末板高度、末板成交额降序及代码升序排列。停牌、风险标记或前收不衔接跳过。模拟于买入后下一交易日收盘退出，跌停、停牌顺延。", "",
+        "回测截至 2026-12-25，含双边万三、卖出印花税万五及往返 0.30% 滑点。2025 年起 30 笔均值 +4.09%，2020–2023 年 43 笔均值 −4.44%。2020 年起全期剔除断板收跌停的两笔后，80 笔均值 −0.43%，其中触板回落 9 笔均值 +5.16%，属事后分组。早期部分历史简称缺失，日线无法验证实际成交。", "",
+        "</details>", ""]
+    return lines
+
+
 def render_dragon(view, execution):
     dr = view.get("dragon")
     if not dr:
@@ -195,6 +228,8 @@ def render_dragon(view, execution):
         ],
     )
     lines += ["</details>", ""]
+    if "rs" in dr:
+        lines += render_rs(dr["rs"], execution)
     return lines
 
 
@@ -342,6 +377,7 @@ def render(view, home=False):
     lines += render_dragon(view, execution)
     if view.get("dragon_error"):
         lines += ["## 龙空龙 V9.4-Pro+行业", "", "日线待核验，暂不发布龙空龙候选。", ""]
+        lines += render_rs({"status": "pending"}, execution)
     links = f"[交易规则]({rules}) · [当日 JSON]({prefix}{day}.json) · [历史日报]({prefix or './'})"
     tail = swing.section(sw, table) + breaktop.section(bt, table) + pullback.section(pb, table, execution) + (etf_v4.section(etf,table,execution) if show_etf else []) + [links, ""]
     if view.get("institution_error"):

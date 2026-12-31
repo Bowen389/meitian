@@ -163,7 +163,11 @@
         "exit_rule": "次日收盘卖（跌停顺延）",
         "rank": 3
       }
-    ]
+    ],
+    "rs": {
+      "status": "pending",
+      "candidates": []
+    }
   },
   "tracker": {
     "date": "2026-12-31",
