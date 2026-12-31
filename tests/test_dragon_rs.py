@@ -65,3 +65,22 @@ class DragonWatch(unittest.TestCase):
         text = "".join(report.render_rs(rs, "次日"))
         self.assertIn("待核验", text)
         self.assertNotIn("本次无符合", text)
+
+    def test_retry_only_appends_to_matching_snapshot(self):
+        import daily
+        day = self.days[-1]
+        saved = self.scan()
+        expected = saved.pop("rs")
+        view = dict(dragon=saved, retry_pending=True)
+        with patch.object(daily.market, "load_window", return_value=(self.days, self.quotes)) as load:
+            daily.retry_rs(None, day, view)
+            daily.retry_rs(None, day, view)
+            load.assert_called_once()
+            self.assertEqual(view["dragon"], dict(saved, rs=expected))
+            self.assertTrue(view["retry_pending"])
+            self.assertNotIn("rs", saved)
+            view["dragon"] = dict(saved, market_height=99)
+            with self.assertLogs(level="WARNING"):
+                daily.retry_rs(None, day, view)
+            self.assertEqual(view["dragon"]["rs"]["status"], "pending")
+            self.assertEqual(view["dragon"]["market_height"], 99)

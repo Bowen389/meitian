@@ -123,6 +123,25 @@ def complete(view):
                 and (view.get("fore") or {}).get("account"))
 
 
+def retry_rs(cal, day, view):
+    """A failed disclosure scan can leave a same-day snapshot without the appendix."""
+    current = view.get("dragon")
+    if not current or current.get("date") != day or current.get("rs", {}).get("status") == "ok":
+        return
+    main = {k: v for k, v in current.items() if k != "rs"}
+    view["dragon"] = dict(main, rs={"status": "pending", "candidates": []})
+    try:
+        days, quotes = market.load_window(day, cal)
+        fresh = dragon.scan_dragon(day, days, quotes)
+        rs = fresh.pop("rs")
+        if fresh == main:
+            view["dragon"]["rs"] = rs
+        else:
+            logging.warning("%s 龙空龙主线与快照不一致，R/S 暂待核验", day)
+    except Exception:
+        logging.exception("%s R/S 补扫待核验", day)
+
+
 def combined(cal, day, previous, saved, recovered=False):
     """Independent failure paths. Never roll a missing account forward as flat."""
     if previous and previous["next_session"] != day:
@@ -206,6 +225,9 @@ def combined(cal, day, previous, saved, recovered=False):
             old = saved.get("etf_v4")
             view["etf_v4"] = (old if old and not old.get("error") else
                               dict(date=day,error="ETF 待核验",checkpoint=prior))
+    # Independent feeds may now have populated the daily bar cache.
+    if view.get("retry_pending"):
+        retry_rs(cal, day, view)
     return report.prepare(view, next_day(cal, day))
 
 
