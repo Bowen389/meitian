@@ -1,140 +1,172 @@
 {
-  "date": "2026-12-30",
-  "candidates": [
-    {
-      "code": "003029",
-      "name": "吉大正元",
-      "tag": "Z",
-      "models": [
-        "interval"
-      ],
-      "close": 28.56,
-      "gain_pct": 10.0154,
-      "amount": 420251414.76,
-      "volume": 14813489.0,
-      "vwap": 28.369509354615918,
-      "net": 168657530.88,
-      "period": 3,
-      "trade_id": "100474246",
-      "ret5": 0.26708074534161463,
-      "rank_amount": 63585351.0,
-      "active": [
-        "interval"
-      ],
-      "resting": []
-    }
-  ],
+  "date": "2026-12-31",
+  "candidates": [],
   "issues": [
     {
-      "code": "002528",
-      "name": "*ST英飞",
+      "code": "605300",
+      "name": "佳禾食品",
       "why": "买榜席位数不符"
     }
   ],
   "rejected": [
     {
-      "code": "000721",
-      "name": "西安饮食",
+      "code": "000158",
+      "name": "常山北明",
       "period": 1,
-      "net": 53357161.91,
-      "why": "卖榜有机构"
+      "net": 92667338.08,
+      "why": "首板"
     },
     {
-      "code": "002005",
-      "name": "德豪润达",
+      "code": "000938",
+      "name": "紫光股份",
       "period": 3,
-      "net": 21026342.64,
-      "why": "收盘跌停"
+      "net": 312773599.28,
+      "why": "首板"
     },
     {
-      "code": "002104",
-      "name": "恒宝股份",
+      "code": "000938",
+      "name": "紫光股份",
       "period": 1,
-      "net": 64426247.4,
-      "why": "卖榜有机构"
+      "net": 245562218.33,
+      "why": "首板"
     },
     {
-      "code": "002212",
-      "name": "天融信",
+      "code": "001326",
+      "name": "联域股份",
       "period": 1,
-      "net": 66880281.78,
-      "why": "卖榜有机构"
+      "net": 33500259.0,
+      "why": "首板"
     },
     {
       "code": "002242",
       "name": "九阳股份",
-      "period": 1,
-      "net": 59605261.89,
-      "why": "收盘跌停"
+      "period": 3,
+      "net": 101812720.47,
+      "why": "卖榜有机构"
     },
     {
-      "code": "002520",
-      "name": "日发精机",
+      "code": "002439",
+      "name": "启明星辰",
       "period": 1,
-      "net": 24462825.13,
-      "why": "未过原买榜金额或零卖门槛"
+      "net": 37124825.81,
+      "why": "卖榜有机构"
     },
     {
-      "code": "002812",
-      "name": "恩捷股份",
+      "code": "600356",
+      "name": "恒丰纸业",
       "period": 1,
-      "net": 74149995.54,
+      "net": 72839201.0,
+      "why": "未满足形态、五日涨幅或披露期条件"
+    },
+    {
+      "code": "603993",
+      "name": "洛阳钼业",
+      "period": 1,
+      "net": 195232582.17,
       "why": "首板"
     }
   ],
   "source_counts": {
-    "overview": 82,
-    "buy": 423,
-    "sell": 425
+    "overview": 96,
+    "buy": 484,
+    "sell": 484
   },
   "dragon": {
     "version": "V9.4-Pro+行业",
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "window_days": 125,
     "market_height": 3,
-    "prev_height": 4,
+    "prev_height": 3,
     "max_height_10d": 5,
-    "sentiment_score": 32.0,
-    "sentiment_phase": "分歧",
-    "zt_count": 38,
-    "dt_count": 50,
-    "total_amount_yi": 7833.0,
+    "sentiment_score": 59.1,
+    "sentiment_phase": "启动",
+    "zt_count": 61,
+    "dt_count": 17,
+    "total_amount_yi": 8068.0,
     "amt_thresholds_yi": {
-      "p85": 4.18,
-      "p90": 5.94,
-      "p92": 7.24,
-      "p95": 10.43
+      "p85": 4.28,
+      "p90": 6.16,
+      "p92": 7.49,
+      "p95": 11.31
     },
     "prev_raw_a": [],
     "candidates": [
       {
-        "code": "002212",
-        "name": "天融信",
-        "module": "C · 首阴弱转强",
-        "role": "首阴龙",
-        "prio": 4.0,
-        "boards": 4,
-        "close": 10.43,
-        "amount_yi": 61.08,
-        "amt_pct": 100.0,
-        "amp_pct": 10.15,
-        "vol_ratio": 2.41,
-        "entry_kind": "sy",
-        "min_fen": 1075,
-        "max_fen": 1116,
+        "code": "003029",
+        "name": "吉大正元",
+        "module": "A · 最高龙（并列）",
+        "role": "并列",
+        "prio": 2.0,
+        "boards": 3,
+        "close": 31.42,
+        "amount_yi": 9.34,
+        "amt_pct": 93.7,
+        "amp_pct": 5.74,
+        "vol_ratio": 2.04,
+        "entry_kind": "ext",
+        "min_fen": 3221,
+        "max_fen": 3299,
         "has_struct": false,
         "struct_limit_fen": null,
         "struct_min_fen": null,
         "struct_max_fen": null,
         "industry": "",
-        "action_note": "9:25 开盘强高开落入弱转强区间（+3.0%~<+7.0%）即买",
-        "exit_rule": "次日收盘卖（跌停顺延）",
+        "action_note": "9:25 开盘落入扩展区间（+2.5%~<+5%）即买",
+        "exit_rule": "D日封板→次日开盘卖；未封→次收",
         "rank": 1
+      },
+      {
+        "code": "001257",
+        "name": "盛龙股份",
+        "module": "B · 次高容量王 #1",
+        "role": "次高#1",
+        "prio": 3.0,
+        "boards": 2,
+        "close": 20.82,
+        "amount_yi": 8.2,
+        "amt_pct": 92.7,
+        "amp_pct": 11.2,
+        "vol_ratio": 1.67,
+        "entry_kind": "core",
+        "min_fen": 2135,
+        "max_fen": 2227,
+        "has_struct": false,
+        "struct_limit_fen": null,
+        "struct_min_fen": null,
+        "struct_max_fen": null,
+        "industry": "",
+        "action_note": "9:25 开盘落入核心区间（+2.5%~+7%）即买",
+        "exit_rule": "次日收盘卖（跌停顺延）",
+        "rank": 2
+      },
+      {
+        "code": "600850",
+        "name": "电科数字",
+        "module": "B2 · 申万行业次高",
+        "role": "行业次高·云服务",
+        "prio": 3.5,
+        "boards": 2,
+        "close": 18.65,
+        "amount_yi": 6.34,
+        "amt_pct": 90.3,
+        "amp_pct": 2.6,
+        "vol_ratio": 1.26,
+        "entry_kind": "ext",
+        "min_fen": 1912,
+        "max_fen": 1958,
+        "has_struct": false,
+        "struct_limit_fen": null,
+        "struct_min_fen": null,
+        "struct_max_fen": null,
+        "industry": "云服务(X4203)",
+        "action_note": "9:25 开盘落入扩展区间（+2.5%~<+5%）即买；建议确认【云服务（5只涨停）】为当日主线再放行",
+        "exit_rule": "次日收盘卖（跌停顺延）",
+        "rank": 3
       }
     ]
   },
   "tracker": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "sample": [
       [
         "2026-07-27",
@@ -191,8 +223,21 @@
         "cash": 200000.0
       },
       "interval": {
-        "positions": {},
-        "cash": 200000.0
+        "positions": {
+          "003029": {
+            "code": "003029",
+            "name": "吉大正元",
+            "tag": "Z",
+            "entry": "2026-12-31",
+            "price": 31.4,
+            "cost": 18864.5,
+            "size": 600,
+            "filled": true,
+            "mark": 31.42,
+            "adjustment": 0.0
+          }
+        },
+        "cash": 181135.5
       }
     }
   },
@@ -220,13 +265,24 @@
       "exits": []
     },
     "interval": {
-      "orders": [],
+      "orders": [
+        {
+          "code": "003029",
+          "name": "吉大正元",
+          "tag": "Z",
+          "entry": "2026-12-31",
+          "price": 31.4,
+          "cost": 18864.5,
+          "size": 600,
+          "filled": true
+        }
+      ],
       "exits": []
     }
   },
   "estimated_actions": [],
   "recovered": false,
-  "next_session": "2026-12-31",
+  "next_session": "2027-01-04",
   "strategies": {
     "n5": {
       "name": "精选版",
@@ -257,314 +313,347 @@
       "mean": null,
       "bw_window": 10,
       "bw_active": true,
-      "codes": [
-        "003029"
-      ],
-      "held": 0,
+      "codes": [],
+      "held": 1,
       "capacity": 2
     }
   },
-  "opening_plan": [
-    {
-      "rank": 1,
-      "code": "003029",
-      "name": "吉大正元",
-      "tag": "Z",
-      "source": "三日累计",
-      "period": 3,
-      "net": 168657530.88,
-      "close": 28.56,
-      "vwap": 28.369509354615918,
-      "min_fen": 2856,
-      "max_fen": 3141,
-      "models": [
-        "interval"
-      ],
-      "resting": [],
-      "notes": []
-    }
-  ],
+  "opening_plan": [],
   "watch_only": [],
   "fore": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "market": {
       "universe": 3048,
-      "touched": 57,
-      "sealed": 38,
+      "touched": 80,
+      "sealed": 61,
       "failed": 19,
-      "rate": 33.333333333333336,
-      "breadth": 33.661417322834644,
-      "down": 1.6404199475065617,
-      "change": -1.1768749983292928,
-      "rate_prev": 22.388059701492537,
-      "ma20": -3.9665454615948836,
-      "slope20": -0.33895225251395766,
+      "rate": 23.75,
+      "breadth": 81.88976377952756,
+      "down": 0.5577427821522309,
+      "change": 1.47802915956505,
+      "rate_prev": 33.333333333333336,
+      "ma20": -2.334944349958401,
+      "slope20": -0.8712346824037098,
       "strong": false,
-      "quad": "Q4"
+      "quad": "Q3"
     },
-    "first_boards": 29,
+    "first_boards": 52,
     "insufficient": [],
     "candidates": [
       {
-        "code": "002812",
-        "name": "恩捷股份",
-        "price": 4329,
-        "amount": 1616024601.05,
-        "position": 28.80466472303207,
-        "vr5": 3.006744389746537,
-        "prior_close": 3935,
-        "median60": 4388.0,
+        "code": "603993",
+        "name": "洛阳钼业",
+        "price": 1338,
+        "amount": 5308856724.0,
+        "position": 34.92586490939045,
+        "vr5": 3.638182748986895,
+        "prior_close": 1216,
+        "median60": 1264.0,
         "observations": 60,
         "C": true,
         "C_more": false,
         "N7": true
       },
       {
-        "code": "603876",
-        "name": "鼎胜新材",
-        "price": 1227,
-        "amount": 553178537.0,
-        "position": 22.93080054274084,
-        "vr5": 3.1294392605459924,
-        "prior_close": 1115,
-        "median60": 1249.0,
+        "code": "000158",
+        "name": "常山北明",
+        "price": 1610,
+        "amount": 3278086408.76,
+        "position": 34.97005988023952,
+        "vr5": 0.8042310806103816,
+        "prior_close": 1464,
+        "median60": 1267.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "601168",
+        "name": "西部矿业",
+        "price": 2818,
+        "amount": 2303040464.0,
+        "position": 35.53654743390358,
+        "vr5": 3.057339842743267,
+        "prior_close": 2562,
+        "median60": 2607.0,
         "observations": 60,
         "C": true,
         "C_more": false,
         "N7": true
       },
       {
-        "code": "002221",
-        "name": "东华能源",
-        "price": 295,
-        "amount": 419499643.9,
-        "position": 14.868804664723031,
-        "vr5": 3.907109435264614,
-        "prior_close": 268,
-        "median60": 458.0,
+        "code": "000547",
+        "name": "航天发展",
+        "price": 1066,
+        "amount": 1067806448.07,
+        "position": 25.942350332594234,
+        "vr5": 2.309537276058468,
+        "prior_close": 969,
+        "median60": 1131.0,
         "observations": 60,
         "C": true,
         "C_more": false,
         "N7": true
       },
       {
-        "code": "000717",
-        "name": "中南股份",
-        "price": 187,
-        "amount": 144911551.81,
-        "position": 35.08771929824562,
-        "vr5": 3.5342555229695356,
-        "prior_close": 170,
-        "median60": 192.0,
+        "code": "000737",
+        "name": "北方铜业",
+        "price": 1005,
+        "amount": 1061827380.54,
+        "position": 22.840690978886755,
+        "vr5": 6.116928187356971,
+        "prior_close": 914,
+        "median60": 979.0,
         "observations": 60,
         "C": true,
         "C_more": false,
         "N7": true
       },
       {
-        "code": "002105",
-        "name": "信隆健康",
-        "price": 505,
-        "amount": 114867871.16,
-        "position": 33.07692307692308,
-        "vr5": 2.9075973340419394,
-        "prior_close": 459,
-        "median60": 503.5,
+        "code": "002827",
+        "name": "高争民爆",
+        "price": 5101,
+        "amount": 428928559.61,
+        "position": 26.87397502890674,
+        "vr5": 2.330586850285273,
+        "prior_close": 4637,
+        "median60": 5009,
+        "observations": 55,
+        "C": true,
+        "C_more": false,
+        "N7": true
+      },
+      {
+        "code": "603979",
+        "name": "金诚信",
+        "price": 4991,
+        "amount": 396358693.0,
+        "position": 21.743119266055047,
+        "vr5": 1.912042729010572,
+        "prior_close": 4537,
+        "median60": 4848.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "603803",
+        "name": "瑞斯康达",
+        "price": 853,
+        "amount": 373178644.0,
+        "position": 39.01808785529716,
+        "vr5": 2.052773784031133,
+        "prior_close": 775,
+        "median60": 857.5,
         "observations": 60,
         "C": true,
         "C_more": false,
         "N7": true
       },
       {
-        "code": "002378",
-        "name": "章源钨业",
-        "price": 1670,
-        "amount": 727065438.28,
-        "position": 32.60553129548763,
-        "vr5": 1.0978151730421457,
-        "prior_close": 1518,
-        "median60": 1649.5,
+        "code": "603063",
+        "name": "禾望电气",
+        "price": 1789,
+        "amount": 345999294.0,
+        "position": 18.104265402843602,
+        "vr5": 2.0497290894832587,
+        "prior_close": 1626,
+        "median60": 1952.0,
         "observations": 60,
-        "C": false,
+        "C": true,
         "C_more": false,
         "N7": true
       },
       {
-        "code": "002805",
-        "name": "丰元股份",
-        "price": 1345,
-        "amount": 332438440.94,
-        "position": 26.36954503249768,
-        "vr5": 1.3876611893083393,
-        "prior_close": 1223,
-        "median60": 1309.0,
+        "code": "603859",
+        "name": "能科科技",
+        "price": 3417,
+        "amount": 343232409.0,
+        "position": 25.02738225629792,
+        "vr5": 1.7897184407386193,
+        "prior_close": 3106,
+        "median60": 3546.5,
         "observations": 60,
-        "C": false,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "001326",
+        "name": "联域股份",
+        "price": 6811,
+        "amount": 296845004.47,
+        "position": 32.4956369982548,
+        "vr5": 0.9016725856105301,
+        "prior_close": 6192,
+        "median60": 6487.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "002343",
+        "name": "慈文传媒",
+        "price": 542,
+        "amount": 274223336.95,
+        "position": 9.437086092715232,
+        "vr5": 1.1852571971633086,
+        "prior_close": 493,
+        "median60": 736.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "002178",
+        "name": "延华智能",
+        "price": 427,
+        "amount": 153134581.72,
+        "position": 25.728155339805824,
+        "vr5": 3.0669547961779062,
+        "prior_close": 388,
+        "median60": 441.5,
+        "observations": 60,
+        "C": true,
         "C_more": false,
         "N7": true
       },
       {
-        "code": "600241",
-        "name": "时代万恒",
-        "price": 763,
-        "amount": 279460822.0,
-        "position": 12.773722627737227,
-        "vr5": 1.7501236700846146,
-        "prior_close": 694,
-        "median60": 788.5,
+        "code": "000017",
+        "name": "深中华A",
+        "price": 537,
+        "amount": 151141759.0,
+        "position": 22.25705329153605,
+        "vr5": 1.5613776854148944,
+        "prior_close": 488,
+        "median60": 565.5,
         "observations": 60,
-        "C": false,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "603052",
+        "name": "可川科技",
+        "price": 3146,
+        "amount": 143714670.0,
+        "position": 20.97447795823666,
+        "vr5": 1.5342403381181955,
+        "prior_close": 2860,
+        "median60": 3468.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "603373",
+        "name": "安邦护卫",
+        "price": 3753,
+        "amount": 111723414.0,
+        "position": 35.24907663302914,
+        "vr5": 2.346659871059571,
+        "prior_close": 3412,
+        "median60": 3794.5,
+        "observations": 60,
+        "C": true,
         "C_more": false,
         "N7": true
       },
       {
-        "code": "000020",
-        "name": "深华发Ａ",
-        "price": 965,
-        "amount": 114681997.27,
-        "position": 22.703412073490814,
-        "vr5": 1.8974362052342593,
-        "prior_close": 877,
-        "median60": 1031.0,
+        "code": "600857",
+        "name": "宁波中百",
+        "price": 1224,
+        "amount": 109646615.0,
+        "position": 22.798552472858866,
+        "vr5": 1.5780114084441705,
+        "prior_close": 1113,
+        "median60": 1323.0,
         "observations": 60,
-        "C": false,
+        "C": true,
+        "C_more": false,
+        "N7": false
+      },
+      {
+        "code": "603912",
+        "name": "佳力图",
+        "price": 620,
+        "amount": 100065413.0,
+        "position": 22.80130293159609,
+        "vr5": 2.271044251346008,
+        "prior_close": 564,
+        "median60": 650.5,
+        "observations": 60,
+        "C": true,
         "C_more": false,
         "N7": true
       }
     ],
     "account": {
-      "cash": 30000.0,
-      "positions": {},
-      "equity": 30000.0
+      "cash": 10524.805350000002,
+      "positions": {
+        "000717": {
+          "name": "中南股份",
+          "entry": "2026-12-31",
+          "source": "C＋N7",
+          "size": 5500,
+          "cost": 9850.09845,
+          "mark_fen": 177,
+          "factor": 1.0,
+          "delay": 0
+        },
+        "002105": {
+          "name": "信隆健康",
+          "entry": "2026-12-31",
+          "source": "C＋N7",
+          "size": 2000,
+          "cost": 9625.0962,
+          "mark_fen": 468,
+          "factor": 1.0,
+          "delay": 0
+        }
+      },
+      "equity": 29619.805350000002
     },
-    "orders": [],
-    "exits": [],
-    "opening_plan": [
-      {
-        "code": "002812",
-        "name": "恩捷股份",
-        "price": 4329,
-        "amount": 1616024601.05,
-        "position": 28.80466472303207,
-        "vr5": 3.006744389746537,
-        "prior_close": 3935,
-        "median60": 4388.0,
-        "observations": 60,
-        "C": true,
-        "C_more": false,
-        "N7": true,
-        "bands": [
-          {
-            "tier": 1,
-            "source": "C＋N7",
-            "min_fen": 4113,
-            "max_fen": 4199
-          },
-          {
-            "tier": 3,
-            "source": "N7",
-            "min_fen": 4026,
-            "max_fen": 4112
-          }
-        ],
-        "notes": ""
-      },
-      {
-        "code": "603876",
-        "name": "鼎胜新材",
-        "price": 1227,
-        "amount": 553178537.0,
-        "position": 22.93080054274084,
-        "vr5": 3.1294392605459924,
-        "prior_close": 1115,
-        "median60": 1249.0,
-        "observations": 60,
-        "C": true,
-        "C_more": false,
-        "N7": true,
-        "bands": [
-          {
-            "tier": 1,
-            "source": "C＋N7",
-            "min_fen": 1166,
-            "max_fen": 1190
-          },
-          {
-            "tier": 3,
-            "source": "N7",
-            "min_fen": 1142,
-            "max_fen": 1165
-          }
-        ],
-        "notes": ""
-      },
-      {
-        "code": "002221",
-        "name": "东华能源",
-        "price": 295,
-        "amount": 419499643.9,
-        "position": 14.868804664723031,
-        "vr5": 3.907109435264614,
-        "prior_close": 268,
-        "median60": 458.0,
-        "observations": 60,
-        "C": true,
-        "C_more": false,
-        "N7": true,
-        "bands": [
-          {
-            "tier": 1,
-            "source": "C＋N7",
-            "min_fen": 281,
-            "max_fen": 286
-          },
-          {
-            "tier": 3,
-            "source": "N7",
-            "min_fen": 275,
-            "max_fen": 280
-          }
-        ],
-        "notes": ""
-      },
+    "orders": [
       {
         "code": "000717",
         "name": "中南股份",
-        "price": 187,
-        "amount": 144911551.81,
-        "position": 35.08771929824562,
-        "vr5": 3.5342555229695356,
-        "prior_close": 170,
-        "median60": 192.0,
-        "observations": 60,
-        "C": true,
-        "C_more": false,
-        "N7": true,
-        "bands": [
-          {
-            "tier": 1,
-            "source": "C＋N7",
-            "min_fen": 178,
-            "max_fen": 181
-          },
-          {
-            "tier": 3,
-            "source": "N7",
-            "min_fen": 174,
-            "max_fen": 177
-          }
-        ],
-        "notes": ""
+        "source": "C＋N7",
+        "tier": 1,
+        "gap": -4.278074866,
+        "bid_fen": 179,
+        "size": 5500,
+        "reserved": 9850.09845,
+        "filled": true
       },
       {
         "code": "002105",
         "name": "信隆健康",
-        "price": 505,
-        "amount": 114867871.16,
-        "position": 33.07692307692308,
-        "vr5": 2.9075973340419394,
-        "prior_close": 459,
-        "median60": 503.5,
+        "source": "C＋N7",
+        "tier": 1,
+        "gap": -4.752475248,
+        "bid_fen": 481,
+        "size": 2000,
+        "reserved": 9625.0962,
+        "filled": true
+      }
+    ],
+    "exits": [],
+    "opening_plan": [
+      {
+        "code": "603993",
+        "name": "洛阳钼业",
+        "price": 1338,
+        "amount": 5308856724.0,
+        "position": 34.92586490939045,
+        "vr5": 3.638182748986895,
+        "prior_close": 1216,
+        "median60": 1264.0,
         "observations": 60,
         "C": true,
         "C_more": false,
@@ -573,106 +662,459 @@
           {
             "tier": 1,
             "source": "C＋N7",
-            "min_fen": 480,
-            "max_fen": 489
+            "min_fen": 1272,
+            "max_fen": 1297
           },
           {
             "tier": 3,
             "source": "N7",
-            "min_fen": 470,
-            "max_fen": 479
+            "min_fen": 1245,
+            "max_fen": 1271
           }
         ],
         "notes": ""
       },
       {
-        "code": "002378",
-        "name": "章源钨业",
-        "price": 1670,
-        "amount": 727065438.28,
-        "position": 32.60553129548763,
-        "vr5": 1.0978151730421457,
-        "prior_close": 1518,
-        "median60": 1649.5,
+        "code": "000158",
+        "name": "常山北明",
+        "price": 1610,
+        "amount": 3278086408.76,
+        "position": 34.97005988023952,
+        "vr5": 0.8042310806103816,
+        "prior_close": 1464,
+        "median60": 1267.5,
         "observations": 60,
-        "C": false,
+        "C": true,
         "C_more": false,
-        "N7": true,
+        "N7": false,
         "bands": [
           {
-            "tier": 3,
-            "source": "N7",
-            "min_fen": 1554,
-            "max_fen": 1619
+            "tier": 1,
+            "source": "C",
+            "min_fen": 1530,
+            "max_fen": 1561
           }
         ],
         "notes": ""
       },
       {
-        "code": "002805",
-        "name": "丰元股份",
-        "price": 1345,
-        "amount": 332438440.94,
-        "position": 26.36954503249768,
-        "vr5": 1.3876611893083393,
-        "prior_close": 1223,
-        "median60": 1309.0,
+        "code": "601168",
+        "name": "西部矿业",
+        "price": 2818,
+        "amount": 2303040464.0,
+        "position": 35.53654743390358,
+        "vr5": 3.057339842743267,
+        "prior_close": 2562,
+        "median60": 2607.0,
         "observations": 60,
-        "C": false,
+        "C": true,
         "C_more": false,
         "N7": true,
         "bands": [
           {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 2678,
+            "max_fen": 2733
+          },
+          {
             "tier": 3,
             "source": "N7",
-            "min_fen": 1251,
-            "max_fen": 1304
+            "min_fen": 2621,
+            "max_fen": 2677
           }
         ],
         "notes": ""
       },
       {
-        "code": "600241",
-        "name": "时代万恒",
-        "price": 763,
-        "amount": 279460822.0,
-        "position": 12.773722627737227,
-        "vr5": 1.7501236700846146,
-        "prior_close": 694,
-        "median60": 788.5,
+        "code": "000547",
+        "name": "航天发展",
+        "price": 1066,
+        "amount": 1067806448.07,
+        "position": 25.942350332594234,
+        "vr5": 2.309537276058468,
+        "prior_close": 969,
+        "median60": 1131.0,
         "observations": 60,
-        "C": false,
+        "C": true,
         "C_more": false,
         "N7": true,
         "bands": [
           {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1013,
+            "max_fen": 1034
+          },
+          {
             "tier": 3,
             "source": "N7",
-            "min_fen": 710,
-            "max_fen": 740
+            "min_fen": 992,
+            "max_fen": 1012
           }
         ],
         "notes": ""
       },
       {
-        "code": "000020",
-        "name": "深华发Ａ",
-        "price": 965,
-        "amount": 114681997.27,
-        "position": 22.703412073490814,
-        "vr5": 1.8974362052342593,
-        "prior_close": 877,
-        "median60": 1031.0,
+        "code": "000737",
+        "name": "北方铜业",
+        "price": 1005,
+        "amount": 1061827380.54,
+        "position": 22.840690978886755,
+        "vr5": 6.116928187356971,
+        "prior_close": 914,
+        "median60": 979.0,
         "observations": 60,
-        "C": false,
+        "C": true,
         "C_more": false,
         "N7": true,
         "bands": [
           {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 955,
+            "max_fen": 974
+          },
+          {
             "tier": 3,
             "source": "N7",
-            "min_fen": 898,
-            "max_fen": 936
+            "min_fen": 935,
+            "max_fen": 954
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002827",
+        "name": "高争民爆",
+        "price": 5101,
+        "amount": 428928559.61,
+        "position": 26.87397502890674,
+        "vr5": 2.330586850285273,
+        "prior_close": 4637,
+        "median60": 5009,
+        "observations": 55,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 4846,
+            "max_fen": 4947
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 4744,
+            "max_fen": 4845
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603979",
+        "name": "金诚信",
+        "price": 4991,
+        "amount": 396358693.0,
+        "position": 21.743119266055047,
+        "vr5": 1.912042729010572,
+        "prior_close": 4537,
+        "median60": 4848.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 4742,
+            "max_fen": 4841
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603803",
+        "name": "瑞斯康达",
+        "price": 853,
+        "amount": 373178644.0,
+        "position": 39.01808785529716,
+        "vr5": 2.052773784031133,
+        "prior_close": 775,
+        "median60": 857.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 811,
+            "max_fen": 827
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 794,
+            "max_fen": 810
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603063",
+        "name": "禾望电气",
+        "price": 1789,
+        "amount": 345999294.0,
+        "position": 18.104265402843602,
+        "vr5": 2.0497290894832587,
+        "prior_close": 1626,
+        "median60": 1952.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 1700,
+            "max_fen": 1735
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 1664,
+            "max_fen": 1699
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603859",
+        "name": "能科科技",
+        "price": 3417,
+        "amount": 343232409.0,
+        "position": 25.02738225629792,
+        "vr5": 1.7897184407386193,
+        "prior_close": 3106,
+        "median60": 3546.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 3247,
+            "max_fen": 3314
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "001326",
+        "name": "联域股份",
+        "price": 6811,
+        "amount": 296845004.47,
+        "position": 32.4956369982548,
+        "vr5": 0.9016725856105301,
+        "prior_close": 6192,
+        "median60": 6487.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 6471,
+            "max_fen": 6606
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002343",
+        "name": "慈文传媒",
+        "price": 542,
+        "amount": 274223336.95,
+        "position": 9.437086092715232,
+        "vr5": 1.1852571971633086,
+        "prior_close": 493,
+        "median60": 736.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 515,
+            "max_fen": 525
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "002178",
+        "name": "延华智能",
+        "price": 427,
+        "amount": 153134581.72,
+        "position": 25.728155339805824,
+        "vr5": 3.0669547961779062,
+        "prior_close": 388,
+        "median60": 441.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 406,
+            "max_fen": 414
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 398,
+            "max_fen": 405
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "000017",
+        "name": "深中华A",
+        "price": 537,
+        "amount": 151141759.0,
+        "position": 22.25705329153605,
+        "vr5": 1.5613776854148944,
+        "prior_close": 488,
+        "median60": 565.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 511,
+            "max_fen": 520
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603052",
+        "name": "可川科技",
+        "price": 3146,
+        "amount": 143714670.0,
+        "position": 20.97447795823666,
+        "vr5": 1.5342403381181955,
+        "prior_close": 2860,
+        "median60": 3468.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 2989,
+            "max_fen": 3051
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603373",
+        "name": "安邦护卫",
+        "price": 3753,
+        "amount": 111723414.0,
+        "position": 35.24907663302914,
+        "vr5": 2.346659871059571,
+        "prior_close": 3412,
+        "median60": 3794.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 3566,
+            "max_fen": 3640
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 3491,
+            "max_fen": 3565
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "600857",
+        "name": "宁波中百",
+        "price": 1224,
+        "amount": 109646615.0,
+        "position": 22.798552472858866,
+        "vr5": 1.5780114084441705,
+        "prior_close": 1113,
+        "median60": 1323.0,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": false,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C",
+            "min_fen": 1163,
+            "max_fen": 1187
+          }
+        ],
+        "notes": ""
+      },
+      {
+        "code": "603912",
+        "name": "佳力图",
+        "price": 620,
+        "amount": 100065413.0,
+        "position": 22.80130293159609,
+        "vr5": 2.271044251346008,
+        "prior_close": 564,
+        "median60": 650.5,
+        "observations": 60,
+        "C": true,
+        "C_more": false,
+        "N7": true,
+        "bands": [
+          {
+            "tier": 1,
+            "source": "C＋N7",
+            "min_fen": 589,
+            "max_fen": 601
+          },
+          {
+            "tier": 3,
+            "source": "N7",
+            "min_fen": 577,
+            "max_fen": 588
           }
         ],
         "notes": ""
@@ -680,595 +1122,55 @@
     ],
     "watch_only": [],
     "state": "C 优先，N7 补位",
-    "capacity": 2
+    "capacity": 1
   },
   "rebound41": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "account": {
-      "cash": 200000.0,
-      "positions": {},
-      "equity": 200000.0
+      "cash": 160396.1224,
+      "positions": {
+        "002467": {
+          "name": "二六三",
+          "buy": "2026-12-31",
+          "age": 0,
+          "value": 20774.0,
+          "cost": 19997.9976,
+          "shares": 3400,
+          "source": "原版",
+          "open_fen": 588
+        },
+        "002086": {
+          "name": "东方海洋",
+          "buy": "2026-12-31",
+          "age": 0,
+          "value": 19250.0,
+          "cost": 19605.88,
+          "shares": 3500,
+          "source": "原版",
+          "open_fen": 560
+        }
+      },
+      "equity": 200420.1224
     },
     "capacity": 2,
-    "buys": [],
-    "exits": [],
-    "opening_plan": [
-      {
-        "code": "002467",
-        "name": "二六三",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 6,
-        "bias": 0.1172276098117514,
-        "z": 1.2120835520379758,
-        "amount": 3082449358.5,
-        "close_fen": 619,
-        "min_fen": 558,
-        "max_fen": 680
-      },
-      {
-        "code": "002086",
-        "name": "东方海洋",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 7,
-        "bias": 0.07227452171272386,
-        "z": 0.9261611874707151,
-        "amount": 2842834414.58,
-        "close_fen": 611,
-        "min_fen": 551,
-        "max_fen": 671
-      },
-      {
-        "code": "002045",
-        "name": "国光电器",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 6,
-        "bias": 0.08910576846782492,
-        "z": 1.1273935569998077,
-        "amount": 1993419993.66,
-        "close_fen": 1148,
-        "min_fen": 1034,
-        "max_fen": 1262
-      },
-      {
-        "code": "000721",
-        "name": "西安饮食",
-        "source": "原版",
-        "boards20": 8,
-        "boards22": 8,
-        "bias": 0.07728287445519277,
-        "z": 0.8264560573882096,
-        "amount": 1749311751.94,
-        "close_fen": 868,
-        "min_fen": 782,
-        "max_fen": 954
-      },
-      {
-        "code": "002642",
-        "name": "荣联科技",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 7,
-        "bias": 0.17046650298140997,
-        "z": 1.63614338661585,
-        "amount": 1596351455.85,
-        "close_fen": 946,
-        "min_fen": 852,
-        "max_fen": 1040
-      },
-      {
-        "code": "002197",
-        "name": "证通电子",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 7,
-        "bias": 0.11269356844127953,
-        "z": 1.5839350679625135,
-        "amount": 1257904897.16,
-        "close_fen": 785,
-        "min_fen": 708,
-        "max_fen": 863
-      },
-      {
-        "code": "600797",
-        "name": "浙大网新",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 6,
-        "bias": 0.15701005984973904,
-        "z": 1.402258582285032,
-        "amount": 865202577.0,
-        "close_fen": 662,
-        "min_fen": 597,
-        "max_fen": 727
-      },
-      {
-        "code": "000525",
-        "name": "红太阳",
-        "source": "原版",
-        "boards20": 7,
-        "boards22": 7,
-        "bias": 0.1021897810218978,
-        "z": 1.4285900205845956,
-        "amount": 746403576.89,
-        "close_fen": 492,
-        "min_fen": 444,
-        "max_fen": 540
-      },
-      {
-        "code": "002724",
-        "name": "海洋王",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 6,
-        "bias": 0.11538779218633843,
-        "z": 1.392993243909895,
-        "amount": 725531378.1,
-        "close_fen": 1071,
-        "min_fen": 965,
-        "max_fen": 1177
-      },
-      {
-        "code": "603051",
-        "name": "鹿山新材",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 7,
-        "bias": 0.15676668707899577,
-        "z": 1.9476918750684757,
-        "amount": 642453161.0,
-        "close_fen": 2754,
-        "min_fen": 2480,
-        "max_fen": 3028
-      },
-      {
-        "code": "002889",
-        "name": "东方嘉盛",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 6,
-        "bias": 0.07137863090319696,
-        "z": 0.905391702511031,
-        "amount": 540140936.2,
-        "close_fen": 1461,
-        "min_fen": 1316,
-        "max_fen": 1606
-      },
-      {
-        "code": "002696",
-        "name": "百洋股份",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 5,
-        "bias": 0.12510110541925057,
-        "z": 1.424331813395209,
-        "amount": 391307105.48,
-        "close_fen": 649,
-        "min_fen": 585,
-        "max_fen": 713
-      },
-      {
-        "code": "603316",
-        "name": "诚邦股份",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 6,
-        "bias": 0.1802748585286985,
-        "z": 1.5515544927320601,
-        "amount": 318365657.0,
-        "close_fen": 1014,
-        "min_fen": 914,
-        "max_fen": 1114
-      },
-      {
-        "code": "603040",
-        "name": "新坐标",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 6,
-        "bias": 0.0894940061050804,
-        "z": 2.0232800037708536,
-        "amount": 315703823.0,
-        "close_fen": 4504,
-        "min_fen": 4055,
-        "max_fen": 4953
-      },
-      {
-        "code": "000521",
-        "name": "长虹美菱",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 5,
-        "bias": 0.10983641385171039,
-        "z": 1.4188045581740047,
-        "amount": 204653736.31,
-        "close_fen": 419,
-        "min_fen": 378,
-        "max_fen": 460
-      },
-      {
-        "code": "603370",
-        "name": "华新精科",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 5,
-        "bias": 0.16017864687066197,
-        "z": 1.6487385460760557,
-        "amount": 200978213.0,
-        "close_fen": 2783,
-        "min_fen": 2506,
-        "max_fen": 3060
-      },
-      {
-        "code": "000158",
-        "name": "常山北明",
-        "source": "窗口补位",
-        "boards20": 4,
-        "boards22": 6,
-        "bias": 0.16538395758508628,
-        "z": 1.7451446533073294,
-        "amount": 3061402039.91,
-        "close_fen": 1464,
-        "min_fen": 1319,
-        "max_fen": 1609
-      },
-      {
-        "code": "603119",
-        "name": "浙江荣泰",
-        "source": "窗口补位",
-        "boards20": 4,
-        "boards22": 5,
-        "bias": 0.06630017125505494,
-        "z": 1.627338128281597,
-        "amount": 1496738340.0,
-        "close_fen": 6488,
-        "min_fen": 5840,
-        "max_fen": 7136
-      },
-      {
-        "code": "000062",
-        "name": "深圳华强",
-        "source": "窗口补位",
-        "boards20": 4,
-        "boards22": 5,
-        "bias": 0.06963277517733912,
-        "z": 1.3417358962728514,
-        "amount": 422614182.83,
-        "close_fen": 1928,
-        "min_fen": 1736,
-        "max_fen": 2120
-      },
-      {
-        "code": "000409",
-        "name": "云鼎科技",
-        "source": "窗口补位",
-        "boards20": 4,
-        "boards22": 5,
-        "bias": 0.0633942328857584,
-        "z": 1.0882578787460366,
-        "amount": 165312824.16,
-        "close_fen": 851,
-        "min_fen": 767,
-        "max_fen": 935
-      }
+    "buys": [
+      "002467",
+      "002086"
     ],
-    "previous_breadth": 0.5639592239394936,
-    "breadth": 0.3366174055829228,
-    "phase": "首次普跌",
-    "universe": 3045,
-    "candidates": [
-      {
-        "code": "002467",
-        "name": "二六三",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 6,
-        "bias": 0.1172276098117514,
-        "z": 1.2120835520379758,
-        "amount": 3082449358.5,
-        "close_fen": 619,
-        "min_fen": 558,
-        "max_fen": 680
-      },
-      {
-        "code": "002086",
-        "name": "东方海洋",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 7,
-        "bias": 0.07227452171272386,
-        "z": 0.9261611874707151,
-        "amount": 2842834414.58,
-        "close_fen": 611,
-        "min_fen": 551,
-        "max_fen": 671
-      },
-      {
-        "code": "002045",
-        "name": "国光电器",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 6,
-        "bias": 0.08910576846782492,
-        "z": 1.1273935569998077,
-        "amount": 1993419993.66,
-        "close_fen": 1148,
-        "min_fen": 1034,
-        "max_fen": 1262
-      },
-      {
-        "code": "000721",
-        "name": "西安饮食",
-        "source": "原版",
-        "boards20": 8,
-        "boards22": 8,
-        "bias": 0.07728287445519277,
-        "z": 0.8264560573882096,
-        "amount": 1749311751.94,
-        "close_fen": 868,
-        "min_fen": 782,
-        "max_fen": 954
-      },
-      {
-        "code": "002642",
-        "name": "荣联科技",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 7,
-        "bias": 0.17046650298140997,
-        "z": 1.63614338661585,
-        "amount": 1596351455.85,
-        "close_fen": 946,
-        "min_fen": 852,
-        "max_fen": 1040
-      },
-      {
-        "code": "002197",
-        "name": "证通电子",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 7,
-        "bias": 0.11269356844127953,
-        "z": 1.5839350679625135,
-        "amount": 1257904897.16,
-        "close_fen": 785,
-        "min_fen": 708,
-        "max_fen": 863
-      },
-      {
-        "code": "600797",
-        "name": "浙大网新",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 6,
-        "bias": 0.15701005984973904,
-        "z": 1.402258582285032,
-        "amount": 865202577.0,
-        "close_fen": 662,
-        "min_fen": 597,
-        "max_fen": 727
-      },
-      {
-        "code": "000525",
-        "name": "红太阳",
-        "source": "原版",
-        "boards20": 7,
-        "boards22": 7,
-        "bias": 0.1021897810218978,
-        "z": 1.4285900205845956,
-        "amount": 746403576.89,
-        "close_fen": 492,
-        "min_fen": 444,
-        "max_fen": 540
-      },
-      {
-        "code": "002724",
-        "name": "海洋王",
-        "source": "原版",
-        "boards20": 6,
-        "boards22": 6,
-        "bias": 0.11538779218633843,
-        "z": 1.392993243909895,
-        "amount": 725531378.1,
-        "close_fen": 1071,
-        "min_fen": 965,
-        "max_fen": 1177
-      },
-      {
-        "code": "603051",
-        "name": "鹿山新材",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 7,
-        "bias": 0.15676668707899577,
-        "z": 1.9476918750684757,
-        "amount": 642453161.0,
-        "close_fen": 2754,
-        "min_fen": 2480,
-        "max_fen": 3028
-      },
-      {
-        "code": "002889",
-        "name": "东方嘉盛",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 6,
-        "bias": 0.07137863090319696,
-        "z": 0.905391702511031,
-        "amount": 540140936.2,
-        "close_fen": 1461,
-        "min_fen": 1316,
-        "max_fen": 1606
-      },
-      {
-        "code": "002696",
-        "name": "百洋股份",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 5,
-        "bias": 0.12510110541925057,
-        "z": 1.424331813395209,
-        "amount": 391307105.48,
-        "close_fen": 649,
-        "min_fen": 585,
-        "max_fen": 713
-      },
-      {
-        "code": "603316",
-        "name": "诚邦股份",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 6,
-        "bias": 0.1802748585286985,
-        "z": 1.5515544927320601,
-        "amount": 318365657.0,
-        "close_fen": 1014,
-        "min_fen": 914,
-        "max_fen": 1114
-      },
-      {
-        "code": "603040",
-        "name": "新坐标",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 6,
-        "bias": 0.0894940061050804,
-        "z": 2.0232800037708536,
-        "amount": 315703823.0,
-        "close_fen": 4504,
-        "min_fen": 4055,
-        "max_fen": 4953
-      },
-      {
-        "code": "000521",
-        "name": "长虹美菱",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 5,
-        "bias": 0.10983641385171039,
-        "z": 1.4188045581740047,
-        "amount": 204653736.31,
-        "close_fen": 419,
-        "min_fen": 378,
-        "max_fen": 460
-      },
-      {
-        "code": "603370",
-        "name": "华新精科",
-        "source": "原版",
-        "boards20": 5,
-        "boards22": 5,
-        "bias": 0.16017864687066197,
-        "z": 1.6487385460760557,
-        "amount": 200978213.0,
-        "close_fen": 2783,
-        "min_fen": 2506,
-        "max_fen": 3060
-      },
-      {
-        "code": "000158",
-        "name": "常山北明",
-        "source": "窗口补位",
-        "boards20": 4,
-        "boards22": 6,
-        "bias": 0.16538395758508628,
-        "z": 1.7451446533073294,
-        "amount": 3061402039.91,
-        "close_fen": 1464,
-        "min_fen": 1319,
-        "max_fen": 1609
-      },
-      {
-        "code": "603119",
-        "name": "浙江荣泰",
-        "source": "窗口补位",
-        "boards20": 4,
-        "boards22": 5,
-        "bias": 0.06630017125505494,
-        "z": 1.627338128281597,
-        "amount": 1496738340.0,
-        "close_fen": 6488,
-        "min_fen": 5840,
-        "max_fen": 7136
-      },
-      {
-        "code": "000062",
-        "name": "深圳华强",
-        "source": "窗口补位",
-        "boards20": 4,
-        "boards22": 5,
-        "bias": 0.06963277517733912,
-        "z": 1.3417358962728514,
-        "amount": 422614182.83,
-        "close_fen": 1928,
-        "min_fen": 1736,
-        "max_fen": 2120
-      },
-      {
-        "code": "000409",
-        "name": "云鼎科技",
-        "source": "窗口补位",
-        "boards20": 4,
-        "boards22": 5,
-        "bias": 0.0633942328857584,
-        "z": 1.0882578787460366,
-        "amount": 165312824.16,
-        "close_fen": 851,
-        "min_fen": 767,
-        "max_fen": 935
-      }
-    ]
+    "exits": [],
+    "opening_plan": [],
+    "previous_breadth": 0.3366174055829228,
+    "breadth": 0.8196452036793692,
+    "phase": "环境关闭",
+    "universe": 3044,
+    "candidates": []
   },
   "swing": {
-    "account": {
-      "cash": 163309.9478494373,
-      "positions": {},
-      "cool": {
-        "601598": 35,
-        "600298": 37,
-        "002626": 50,
-        "603665": 117
-      },
-      "order": null
-    },
-    "shadow": {
-      "cash": 151632.88884943735,
-      "positions": {},
-      "cool": {
-        "601598": 35,
-        "600298": 37,
-        "002562": 49,
-        "002626": 50,
-        "603665": 117
-      },
-      "order": null
-    },
-    "history": [
-      [
-        9,
-        0.08542582710779123
-      ],
-      [
-        3,
-        -0.05709724238026104
-      ]
-    ],
-    "pending": [],
-    "recent": [
-      0.0340738222251565,
-      0.04632133584542264,
-      0.007465263459028759,
-      -0.0008003376131978214,
-      -0.039326840450797144
-    ],
-    "date": "2026-12-30",
-    "width": 0.212464046021093,
-    "market_ok": false
+    "date": "2026-12-31",
+    "error": "波段待核验"
   },
   "breaktop": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "account": {
       "positions": {},
       "cash": 222948.80766512302,
@@ -1276,215 +1178,116 @@
     },
     "buys": [],
     "exits": [],
-    "opening_plan": [
-      {
-        "code": "002212",
-        "name": "天融信",
-        "height": 4,
-        "kind": "盘中触板回落",
-        "amount": 6108316828.07,
-        "close_fen": 1043,
-        "high_fen": 1128,
-        "min_fen": 1129,
-        "max_fen": 1146
-      },
-      {
-        "code": "000837",
-        "name": "秦川机床",
-        "height": 2,
-        "kind": "全天未触板",
-        "amount": 3254056942.85,
-        "close_fen": 1526,
-        "high_fen": 1658,
-        "min_fen": 1659,
-        "max_fen": 1678
-      },
-      {
-        "code": "002491",
-        "name": "通鼎互联",
-        "height": 2,
-        "kind": "全天未触板",
-        "amount": 2784604372.0,
-        "close_fen": 1326,
-        "high_fen": 1399,
-        "min_fen": 1400,
-        "max_fen": 1458
-      },
-      {
-        "code": "603169",
-        "name": "兰石重装",
-        "height": 2,
-        "kind": "盘中触板回落",
-        "amount": 1382299740.0,
-        "close_fen": 696,
-        "high_fen": 760,
-        "min_fen": 761,
-        "max_fen": 765
-      },
-      {
-        "code": "003016",
-        "name": "欣贺股份",
-        "height": 2,
-        "kind": "全天未触板",
-        "amount": 190143860.58,
-        "close_fen": 623,
-        "high_fen": 652,
-        "min_fen": 653,
-        "max_fen": 684
-      }
-    ],
-    "capacity": 2,
-    "rising": 1027,
+    "opening_plan": [],
+    "capacity": 0,
+    "rising": 2496,
     "universe": 3048,
-    "breadth": 0.33694225721784776,
-    "phase": "环境开启",
-    "candidates": [
-      {
-        "code": "002212",
-        "name": "天融信",
-        "height": 4,
-        "kind": "盘中触板回落",
-        "amount": 6108316828.07,
-        "close_fen": 1043,
-        "high_fen": 1128,
-        "min_fen": 1129,
-        "max_fen": 1146
-      },
-      {
-        "code": "000837",
-        "name": "秦川机床",
-        "height": 2,
-        "kind": "全天未触板",
-        "amount": 3254056942.85,
-        "close_fen": 1526,
-        "high_fen": 1658,
-        "min_fen": 1659,
-        "max_fen": 1678
-      },
-      {
-        "code": "002491",
-        "name": "通鼎互联",
-        "height": 2,
-        "kind": "全天未触板",
-        "amount": 2784604372.0,
-        "close_fen": 1326,
-        "high_fen": 1399,
-        "min_fen": 1400,
-        "max_fen": 1458
-      },
-      {
-        "code": "002520",
-        "name": "日发精机",
-        "height": 2,
-        "kind": "全天未触板",
-        "amount": 2139261511.93,
-        "close_fen": 828,
-        "high_fen": 942,
-        "min_fen": 943,
-        "max_fen": 910
-      },
-      {
-        "code": "603169",
-        "name": "兰石重装",
-        "height": 2,
-        "kind": "盘中触板回落",
-        "amount": 1382299740.0,
-        "close_fen": 696,
-        "high_fen": 760,
-        "min_fen": 761,
-        "max_fen": 765
-      },
-      {
-        "code": "003016",
-        "name": "欣贺股份",
-        "height": 2,
-        "kind": "全天未触板",
-        "amount": 190143860.58,
-        "close_fen": 623,
-        "high_fen": 652,
-        "min_fen": 653,
-        "max_fen": 684
-      }
-    ],
+    "breadth": 0.8188976377952756,
+    "phase": "环境关闭",
+    "candidates": [],
     "ages": {
       "002619": 58,
       "600145": 52,
       "002260": 30,
-      "001381": 42
+      "001381": 43
     },
     "streaks": {
-      "600241": 1,
-      "600654": 1,
-      "600665": 3,
-      "600850": 1,
-      "600881": 1,
-      "601068": 1,
-      "601106": 1,
-      "603026": 1,
-      "603103": 1,
-      "603458": 1,
-      "603876": 1,
-      "603906": 1,
-      "605255": 2,
-      "605318": 1,
-      "605366": 1,
-      "000020": 1,
-      "000151": 1,
-      "000402": 2,
-      "000590": 2,
-      "000695": 1,
-      "000717": 1,
-      "000839": 1,
-      "001257": 1,
-      "001306": 1,
-      "002105": 1,
-      "002116": 1,
-      "002221": 1,
-      "002378": 1,
-      "002439": 2,
-      "002474": 1,
-      "002482": 1,
-      "002543": 1,
-      "002805": 1,
-      "002812": 1,
-      "002912": 2,
-      "002972": 1,
-      "003029": 2
+      "600131": 1,
+      "600135": 1,
+      "600571": 1,
+      "600588": 1,
+      "600850": 2,
+      "600857": 1,
+      "601068": 2,
+      "601168": 1,
+      "601360": 1,
+      "603039": 1,
+      "603040": 1,
+      "603052": 1,
+      "603063": 1,
+      "603138": 1,
+      "603232": 1,
+      "603373": 1,
+      "603458": 2,
+      "603496": 1,
+      "603626": 1,
+      "603803": 1,
+      "603859": 1,
+      "603912": 1,
+      "603956": 1,
+      "603979": 1,
+      "603993": 1,
+      "605133": 1,
+      "605255": 3,
+      "605398": 1,
+      "605566": 1,
+      "000017": 1,
+      "000158": 1,
+      "000408": 1,
+      "000547": 1,
+      "000573": 1,
+      "000700": 1,
+      "000737": 1,
+      "000890": 1,
+      "000938": 1,
+      "000948": 1,
+      "001208": 1,
+      "001257": 2,
+      "001311": 1,
+      "001326": 1,
+      "002048": 1,
+      "002164": 1,
+      "002178": 1,
+      "002197": 1,
+      "002212": 1,
+      "002253": 1,
+      "002292": 1,
+      "002338": 1,
+      "002343": 1,
+      "002380": 1,
+      "002827": 1,
+      "002853": 1,
+      "002869": 1,
+      "002912": 3,
+      "002987": 1,
+      "003029": 3,
+      "003033": 1,
+      "003040": 1
     }
   },
   "pullback": {
-    "date": "2026-12-30",
-    "breadth": 0.3368317481141358,
+    "date": "2026-12-31",
+    "breadth": 0.8189570350934733,
     "rows": [
       {
-        "code": "002189",
-        "name": "中光学",
-        "score": 78.2609,
-        "pattern": "进一退一",
-        "age": 20,
-        "settle": 0.20576989963041947,
-        "dist": 0.0252559726962458,
-        "retreat": 0.5853658536585366,
-        "close": 1465,
-        "trig": 1502,
-        "ceiling": 1517,
-        "hold": 2,
-        "reason": "成交额不足"
+        "code": "002286",
+        "name": "保龄宝",
+        "score": 57.1429,
+        "pattern": "进二退一",
+        "age": 18,
+        "settle": 0.18505241961224944,
+        "dist": 0.008962868117797784,
+        "retreat": 0.13793103448275862,
+        "close": 781,
+        "trig": 788,
+        "ceiling": 795,
+        "hold": 1,
+        "reason": "成交额不足、距离及时间环境未通过"
       },
       {
-        "code": "603029",
-        "name": "天鹅股份",
-        "score": 72.8261,
-        "pattern": "进一退一",
-        "age": 20,
-        "settle": 0.2512991588674163,
-        "dist": 0.0349227669576897,
-        "retreat": 0.868421052631579,
-        "close": 1489,
-        "trig": 1541,
-        "ceiling": 1556,
-        "hold": 2,
-        "reason": "成交额不足"
+        "code": "000788",
+        "name": "北大医药",
+        "score": 53.5714,
+        "pattern": "重合",
+        "age": 18,
+        "settle": 0.30934342953479466,
+        "dist": 0.020220588235294157,
+        "retreat": 0.20833333333333334,
+        "close": 544,
+        "trig": 555,
+        "ceiling": 560,
+        "hold": 1,
+        "reason": "距离及时间环境未通过"
       }
     ],
     "account": {
@@ -1496,24 +1299,19 @@
     "sold": []
   },
   "etf_v4": {
-    "date": "2026-12-30",
-    "cash": 100000.0,
-    "shares": {},
-    "close": {},
-    "equity": 100000.0,
-    "fills": [],
-    "due": true,
-    "target": {
-      "511260": 1.0
+    "date": "2026-12-31",
+    "cash": 5593.520349999992,
+    "shares": {
+      "511260": 700
     },
-    "width": 0.3076923076923077,
-    "index": 3950.5201,
-    "ma": 4129.037357333334,
-    "branch": "防守",
-    "gate": false,
-    "pending": {
-      "511260": 1.0
+    "close": {
+      "511260": 134.704
     },
+    "equity": 99886.32035,
+    "fills": [
+      "511260 +700份 × 134.799"
+    ],
+    "due": false,
     "names": {
       "511260": "十年国债ETF国泰"
     }
