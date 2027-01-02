@@ -213,12 +213,13 @@ class Continuity(unittest.TestCase):
         self.assertIn("龙空龙 V9.4-Pro+行业", report.render(seed))
 
 
-class DragonV94(unittest.TestCase):
+class DragonV10(unittest.TestCase):
     def test_gap_price_bands(self):
         # Reference close 10.00 -> limits 9.00..11.00 (900..1100 fen)
         self.assertEqual(dragon.gap_price_band("000001", 10.0, "core"), (1025, 1070))
         self.assertEqual(dragon.gap_price_band("000001", 10.0, "ext"), (1025, 1049))
         self.assertEqual(dragon.gap_price_band("000001", 10.0, "sy"), (1030, 1069))
+        self.assertEqual(dragon.gap_price_band("000001", 10.0, "sy_hi"), (1020, 1069))
         self.assertEqual(dragon.gap_price_band("000001", 10.0, "struct"), (901, 1098))
 
     def test_scan_and_render_dragon(self):
@@ -273,7 +274,7 @@ class DragonV94(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             sw_p = Path(tmp) / "sw.csv"
             sw_p.write_text("code,sw_code,sw_name\n600004,X5001,测试银行\n600005,X5001,测试银行\n", encoding="utf-8")
-            res = dragon.scan_dragon(days[-1], days, q_by_d, sw_path=sw_p)
+            res = dragon.scan_dragon(days[-1], days, q_by_d, sw_path=sw_p, vol_threshold_yi=0.0)
         by_code = {c["code"]: c for c in res["candidates"]}
         self.assertEqual(res["market_height"], 4)
         self.assertIn("600002", by_code)
@@ -288,7 +289,8 @@ class DragonV94(unittest.TestCase):
         view = build()
         view["dragon"] = res
         md = report.render(view)
-        self.assertIn("龙空龙 V9.4-Pro+行业", md)
+        self.assertIn("龙空龙 V10-Alpha+行业", md)
         self.assertIn("盘后可挂 **12.09**", md)
         self.assertIn("B · 次高容量王 #1", md)
         self.assertIn("C · 首阴弱转强", md)
+        self.assertFalse(res["vol_half_size"])

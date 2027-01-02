@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 import dragon
 import engine
+import lhb_extra
 import market
 import report
 import fore_feed
@@ -17,6 +18,8 @@ import swing
 import breaktop
 import pullback
 import etf_v4
+import etf_e6
+import w2s_combob
 from sessions import calendar
 
 ROOT = Path(__file__).resolve().parent
@@ -115,31 +118,28 @@ def scan_day(cal, day, previous, recovered=False):
     view["estimated_actions"] = sorted({e["code"] for rec in records.values()
         for e in rec["exits"] if e.get("adjustment_source")=="参考前收差额估算"})
     view["recovered"] = recovered
+    try:
+        has_20cm = any(
+            str(r.get("SECURITY_CODE") or "").startswith(lhb_extra.BOARD_20CM)
+            for r in (snap.get("overview") or [])
+        )
+        broad_q = quotes
+        if has_20cm:
+            try:
+                broad_q = market.bars(day, broad=True)
+            except Exception:
+                logging.warning("%s 20cm 日线读取失败，回退披露收盘价", day)
+        hs300_ok = lhb_extra.fetch_hs300_above_ma20(day) if snap.get("overview") else None
+        view["lhb_extra"] = lhb_extra.scan(day, snap, quotes, broad_q, previous, view, hs300_ok)
+    except Exception:
+        logging.exception("%s 龙虎榜扩展待核验", day)
+        view["lhb_extra"] = dict(date=day, error="龙虎榜扩展待核验")
     return report.prepare(view,next_day(cal,day))
 
 
 def complete(view):
     return bool(view and view.get("tracker") and not view.get("error")
                 and (view.get("fore") or {}).get("account"))
-
-
-def retry_rs(cal, day, view):
-    """A failed disclosure scan can leave a same-day snapshot without the appendix."""
-    current = view.get("dragon")
-    if not current or current.get("date") != day or current.get("rs", {}).get("status") == "ok":
-        return
-    main = {k: v for k, v in current.items() if k != "rs"}
-    view["dragon"] = dict(main, rs={"status": "pending", "candidates": []})
-    try:
-        days, quotes = market.load_window(day, cal)
-        fresh = dragon.scan_dragon(day, days, quotes)
-        rs = fresh.pop("rs")
-        if fresh == main:
-            view["dragon"]["rs"] = rs
-        else:
-            logging.warning("%s 龙空龙主线与快照不一致，R/S 暂待核验", day)
-    except Exception:
-        logging.exception("%s R/S 补扫待核验", day)
 
 
 def combined(cal, day, previous, saved, recovered=False):
@@ -225,9 +225,26 @@ def combined(cal, day, previous, saved, recovered=False):
             old = saved.get("etf_v4")
             view["etf_v4"] = (old if old and not old.get("error") else
                               dict(date=day,error="ETF 待核验",checkpoint=prior))
-    # Independent feeds may now have populated the daily bar cache.
-    if view.get("retry_pending"):
-        retry_rs(cal, day, view)
+    if day >= etf_e6.START:
+        prior_e6 = (previous or {}).get("etf_e6")
+        if prior_e6 and prior_e6.get("error"):
+            prior_e6 = prior_e6.get("checkpoint")
+        try:
+            first_e6 = cal.next_session(prior_e6["date"]) if prior_e6 else etf_e6.START
+            for session in cal.sessions_in_range(first_e6, day):
+                prior_e6 = etf_e6.scan(cal, session.date().isoformat(), prior_e6)
+            view["etf_e6"] = prior_e6
+        except Exception:
+            logging.exception("%s ETF E6-A 待核验", day)
+            old_e6 = saved.get("etf_e6")
+            view["etf_e6"] = (old_e6 if old_e6 and not old_e6.get("error") else
+                              dict(date=day, error="ETF E6-A 待核验", checkpoint=prior_e6))
+    if day >= w2s_combob.START:
+        try:
+            view["w2s_combob"] = w2s_combob.scan(cal, day)
+        except Exception:
+            logging.exception("%s Combo B 弱转强待核验", day)
+            view["w2s_combob"] = dict(date=day, error="Combo B 弱转强待核验")
     return report.prepare(view, next_day(cal, day))
 
 

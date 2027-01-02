@@ -1,43 +1,99 @@
-"""龙空龙 V9.4-Pro + 申万行业次高 · 每日盘后预选引擎（严格无未来函数）。
+"""龙空龙 V10-Alpha + 申万行业次高 · 每日盘后预选引擎（严格无未来函数）。
+
+在 V9.4-Pro+行业（原版归档于 archive/dragon_v94.py）基础上引入四大严格因果升级：
+  1. A6 · 强市 6 板独龙：当近 20 日 H>=5 天数 >= 8 且全市场 >MA20 宽度 >= 45%（strong_regime）时，
+     放行 6 板独高/卡位（严禁并列）。
+  2. D · 活口换手总龙：当顶板 H_mkt 被一字板锁死（H_live < H_mkt）、3 <= H_live <= 6、
+     情绪非高潮/分歧时，抓取非一字换手最高板且成交额 >= max(6亿, P90)。
+  3. C2 · 超高标（6~12 板）断板首阴弱转强：成交额 >= max(6亿, P90)，次日高开 +2.0%~<+7.0%。
+  4. 强市涨停续持开关（regime_zt_bc）+ <7,000亿 缩量半仓护栏：
+     - strong_regime 开启时，非卡位标的若买入当日封板，持有至首次断板日收盘卖；否则自动切回 V9 快进快出。
+     - 当主板日成交额 < 7,000 亿时自动标记 `vol_half_size=True` 提示降半仓防回撤。
 
 模块优先级（同日多信号排序）：
-  1. A / A2 · 最高龙（卡位，含盘后可提前挂涨停-1分的结构预选）
-  2. A · 最高龙（独高：并列胜出 / 连续，T 日成交额 >= max(6亿, 市场 P85)）
-  3. A · 最高龙（并列，T 日成交额 >= max(6亿, 市场 P92)）
-  4. B · 次高容量王 #1（H-1 梯队成交额第 1，>= max(6亿, P90)，情绪非高潮/分歧，纯量价）
-  5. B2 · 申万行业次高（H-1 行业最高且行业内 >=2 涨停，>= max(6亿, P90)，情绪启动/发酵，实盘可结合主线判断）
-  6. C · 去重首阴转强（T-1 为 3~5 板最高板，T 日断板未跌停，>= max(6亿, P95)，前日无 A 信号）
+  0.0  A / A2 / A6 · 最高龙（卡位，2~5板含盘后可挂涨停-1分结构预选）
+  1.0  A / A6 · 最高龙（独高：并列胜出 / 连续，2~5板或强市6板独龙，>= max(6亿, P85)）
+  2.0  A · 最高龙（并列，仅 2~5 板，>= max(6亿, P92)）
+  2.5  D · 活口换手总龙（H_live < H_mkt，3~6板非一字，非高潮/分歧，>= max(6亿, P90)）
+  3.0  B · 次高容量王 #1（3<=H<=5，H-1 成交额第 1，>= max(6亿, P90)，情绪非高潮/分歧）
+  3.5  B2 · 申万行业次高（3<=H<=6，H-1 行业最高且同业 >=2 涨停，>= max(6亿, P90)，情绪启动/发酵）
+  4.0  C / C2 · 去重首阴转强（T-1 为 3~5 板 [P95, +3%~<+7%] 或 6~12 板 [P90, +2%~<+7%] 最高板，T 日断板未跌停）
 """
 from __future__ import annotations
 
 import csv
-import logging
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
 import math
 from pathlib import Path
 import numpy as np
 
-from opening_prices import board_limits, cents as tick
+from opening_prices import board_limits
 
 ROOT = Path(__file__).resolve().parent
 MAIN = ("000", "001", "002", "003", "600", "601", "603", "605")
 HISTORY_SPAN = 125
+VOL_HALF_THRESHOLD_YI = 7000.0
+# Four all-weather crown sub-modes allowed (at half-size) when mainboard turnover < 7,000亿
+CROWN_MODULE_PREFIXES = ("A+A2", "A · 最高龙（卡位", "A6 · 强市6板独龙（卡位", "D ·", "C ·")
 
 # 固定历史回测摘要（2025-01-01 至 2026-12-25，2 槽固定本金单利，含万十一费用 + 0.30% 滑点）
 DRAGON_HISTORY = {
-    "version": "V9.4-Pro+行业",
+    "version": "V10-Alpha+行业",
     "period": "2025-01-01 至 2026-12-25",
-    "trades": 88,
-    "mean_pct": 6.87,
-    "win_pct": 80.68,
-    "simple_2slot_pct": 280.8,
-    "mdd_pct": 10.1,
-    "sharpe": 4.19,
-    "core_trades": 79,
-    "core_mean_pct": 7.20,
-    "core_win_pct": 82.28,
-    "core_simple_2slot_pct": 266.5,
+    "simple_2slot_pct": 322.1,
+    "compound_2slot_x": 21.51,
+    "mdd_2026_pct": 5.0,
+    "mdd_2026_comp_pct": 7.5,
+    "sharpe": 4.54,
+    "bear_22_24_pct": 82.3,
+    "steady_simple_2slot_pct": 316.2,
 }
+
+# 各子模式精确历史实证（25-26 近2年 / 22-26 完整5年，含万十一费 + 0.30% 滑点）
+# 格式: (25-26笔数, 25-26胜率%, 25-26均笔%, 5年笔数, 5年胜率%, 5年均笔%)
+DRAGON_SUBMODE_STATS: dict[str, tuple[int, float, float, int, float, float]] = {
+    "A+A2 · 最高龙（卡位·含结构预选）": (8, 87.5, 12.12, 12, 75.0, 7.46),
+    "A · 最高龙（卡位）": (13, 84.6, 9.10, 29, 82.8, 11.41),
+    "A6 · 强市6板独龙": (3, 100.0, 8.96, 6, 66.7, 3.06),
+    "A · 最高龙（独高）": (7, 85.7, 7.80, 17, 52.9, -1.51),
+    "A · 最高龙（并列）": (25, 76.0, 5.59, 48, 62.5, 0.93),
+    "D · 活口换手总龙": (7, 71.4, 3.59, 16, 56.2, 5.25),
+    "B · 次高容量王 #1": (17, 70.6, 3.45, 31, 54.8, 0.58),
+    "B2 · 申万行业次高": (8, 62.5, 3.64, 16, 56.2, 4.31),
+    "C · 首阴弱转强": (6, 83.3, 7.08, 8, 87.5, 7.10),
+    "C2 · 超高标首阴": (7, 71.4, 8.88, 24, 58.3, 0.84),
+}
+
+
+def submode_badge(module: str) -> str:
+    """Return concise verified win-rate & mean-return badge for a Dragon V10-Alpha sub-mode."""
+    m = str(module or "")
+    key = None
+    if m.startswith("A+A2"):
+        key = "A+A2 · 最高龙（卡位·含结构预选）"
+    elif m.startswith("A6"):
+        key = "A6 · 强市6板独龙"
+    elif "卡位" in m:
+        key = "A · 最高龙（卡位）"
+    elif "并列" in m and "胜出" not in m:
+        key = "A · 最高龙（并列）"
+    elif m.startswith("A ·"):
+        key = "A · 最高龙（独高）"
+    elif m.startswith("D ·"):
+        key = "D · 活口换手总龙"
+    elif m.startswith("B2 ·"):
+        key = "B2 · 申万行业次高"
+    elif m.startswith("B ·"):
+        key = "B · 次高容量王 #1"
+    elif m.startswith("C2 ·"):
+        key = "C2 · 超高标首阴"
+    elif m.startswith("C ·"):
+        key = "C · 首阴弱转强"
+    st = DRAGON_SUBMODE_STATS.get(key)
+    if not st:
+        return ""
+    n2, w2, r2, n5, w5, r5 = st
+    return f"25-26: {n2}笔 胜率{w2:.1f}% 均{r2:+.2f}% ｜ 5年: {n5}笔 胜率{w5:.1f}% 均{r5:+.2f}%"
 
 
 def load_sw_industries(path: Path | None = None) -> tuple[dict[str, str], dict[str, str]]:
@@ -92,9 +148,10 @@ def gap_price_band(code: str, close_price: float, kind: str) -> tuple[int, int] 
     """Compute exact inclusive next-day legal opening price band in integer cents (分).
 
     kind:
-      - 'core': [+2.5%, +7.0%] (inclusive both ends), strictly inside (dn, up)
-      - 'ext':  [+2.5%, +5.0%) (inclusive 2.5%, strictly < 5.0%), strictly inside (dn, up)
-      - 'sy':   [+3.0%, +7.0%) (inclusive 3.0%, strictly < 7.0%), strictly inside (dn, up)
+      - 'core':  [+2.5%, +7.0%] (inclusive both ends), strictly inside (dn, up)
+      - 'ext':   [+2.5%, +5.0%) (inclusive 2.5%, strictly < 5.0%), strictly inside (dn, up)
+      - 'sy':    [+3.0%, +7.0%) (inclusive 3.0%, strictly < 7.0%), strictly inside (dn, up)
+      - 'sy_hi': [+2.0%, +7.0%) (inclusive 2.0%, strictly < 7.0%), strictly inside (dn, up)
       - 'struct': pre-order limit = up - 1 fen; fills when dn < open < up - 1 fen -> [dn+1, up-2]
     """
     ref = _dec(close_price)
@@ -110,6 +167,9 @@ def gap_price_band(code: str, close_price: float, kind: str) -> tuple[int, int] 
         hi = min(hi, _fen(ref * _dec("1.050"), ROUND_CEILING) - 1)
     elif kind == "sy":
         lo = max(lo, _fen(ref * _dec("1.030"), ROUND_CEILING))
+        hi = min(hi, _fen(ref * _dec("1.070"), ROUND_CEILING) - 1)
+    elif kind == "sy_hi":
+        lo = max(lo, _fen(ref * _dec("1.020"), ROUND_CEILING))
         hi = min(hi, _fen(ref * _dec("1.070"), ROUND_CEILING) - 1)
     elif kind == "struct":
         lo = dn + 1
@@ -192,22 +252,47 @@ def _rolling_mean_20(AMT: np.ndarray) -> np.ndarray:
     return out
 
 
+def _compute_breadth20(C: np.ndarray, pool_valid: np.ndarray) -> np.ndarray:
+    """Causal 20-day breadth: fraction of valid stocks with close > 20-day forward-filled SMA."""
+    T, N = C.shape
+    c_ff = np.full((T, N), np.nan, dtype=np.float64)
+    last = np.full(N, np.nan, dtype=np.float64)
+    for t in range(T):
+        m = C[t] > 0
+        last[m] = C[t, m].astype(np.float64)
+        c_ff[t] = last
+    breadth = np.full(T, np.nan, dtype=np.float64)
+    for t in range(19, T):
+        w = c_ff[t - 19 : t + 1]
+        valid_20 = np.all(~np.isnan(w), axis=0) & pool_valid[t]
+        if valid_20.any():
+            ma20 = np.mean(w[:, valid_20], axis=0)
+            breadth[t] = float(np.mean(c_ff[t, valid_20] > ma20))
+    return breadth
+
+
+def is_crown_submode(module: str) -> bool:
+    """True for the 4 all-weather crown sub-modes (A卡位 / A2结构 / D活口 / C首阴)."""
+    return str(module or "").startswith(CROWN_MODULE_PREFIXES)
+
+
 def scan_dragon(
     day: str,
     days: list[str],
     quotes_by_day: dict[str, dict[str, dict]],
     sw_path: Path | None = None,
+    vol_threshold_yi: float = VOL_HALF_THRESHOLD_YI,
 ) -> dict:
-    """Run strictly causal V9.4-Pro + 申万行业次高 post-market screening for signal day T.
+    """Run strictly causal V10-Alpha + 申万行业次高 post-market screening for signal day T.
 
     Requires `days` sorted ascending with `days[-1] == day` (recommended >= 65 days, ideal 125 days).
     """
     if not days or days[-1] != day:
         raise ValueError("龙空龙日线窗口末尾日期与信号日不符")
-    return _scan_window(days, _build_matrices(days, quotes_by_day), load_sw_industries(sw_path))
+    return _scan_window(days, _build_matrices(days, quotes_by_day), load_sw_industries(sw_path), vol_threshold_yi=vol_threshold_yi)
 
 
-def _scan_window(days, matrices, industries, *, include_rs=True):
+def _scan_window(days, matrices, industries, vol_threshold_yi: float = VOL_HALF_THRESHOLD_YI):
     day = days[-1]
     code_to_sw, sw_to_name = industries
     codes, O, H, L, C, PC, AMT, VOL, ST, NAMES = matrices
@@ -222,7 +307,6 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
     cum_cnt = np.cumsum(C > 0, axis=0)
     within_10 = valid_bar & (H <= lim_up) & (L >= lim_dn)
 
-    # Use point-in-time ST name AND causal 60-day history (if window >= 60 days)
     min_hist = min(60, T)
     pool_valid = within_10 & (cum_cnt >= min_hist) & (~ST)
 
@@ -242,7 +326,10 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
             yizi_cnt[t] = np.where(is_zt[t], yizi_cnt[t - 1] + is_yizi[t].astype(np.int16), 0)
 
     H_mkt = boards.max(axis=1)
+    H_live = np.where((boards > 0) & (~is_yizi), boards, 0).max(axis=1)
     amt20 = _rolling_mean_20(AMT)
+    breadth20 = _compute_breadth20(C, pool_valid)
+    h5_days20 = np.array([int(np.sum(H_mkt[max(0, t - 19) : t + 1] >= 5)) for t in range(T)], dtype=int)
 
     # Cross-sectional AMT percentile (0..100) per day
     amt_pct = np.full((T, N), np.nan, dtype=np.float64)
@@ -311,20 +398,22 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
 
     sw_arr = np.array([code_to_sw.get(c, "") for c in codes])
 
-    # Step 1: Stateless reconstruction of yesterday's raw signals (signal day t_prev = T-2 -> buy day T-1)
+    # Step 1: Stateless reconstruction of yesterday's raw signals (signal day tp = T-2 -> buy day dp = T-1)
     raw_A_prev: set[int] = set()
     raw_ind_prev: set[int] = set()
     if T >= 3:
         tp, dp = T - 2, T - 1
         ht_p = int(H_mkt[tp])
         ht_p2 = int(H_mkt[tp - 1])
+        strong_p = (int(h5_days20[tp]) >= 8) and (not np.isnan(breadth20[tp])) and (float(breadth20[tp]) >= 0.45)
+        h_cap_p = 6 if strong_p else 5
         prev_top_p = np.where((boards[tp - 1] == ht_p2) & pool_valid[tp - 1])[0] if ht_p2 >= 1 else np.array([], dtype=int)
         prev_top_p_set = set(prev_top_p.tolist())
         all_prev_valid_p = (len(prev_top_p) > 0) and all(bool(pool_valid[tp, idx]) for idx in prev_top_p)
         max_h10_p = int(H_mkt[max(0, tp - 10) : tp].max()) if tp > 0 else 0
         base_ok_p = pool_valid[tp] & (C[tp] >= 300) & (amt20[tp] >= 3e7)
 
-        if 2 <= ht_p <= 5:
+        if 2 <= ht_p <= h_cap_p:
             top_p = np.where((boards[tp] == ht_p) & pool_valid[tp])[0]
             for j in top_p:
                 if not base_ok_p[j]:
@@ -335,6 +424,8 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
                     path_p = "并列胜出" if len(prev_top_p) > 1 else "连续"
                 else:
                     path_p = "卡位" if all_prev_valid_p else "独高非卡位"
+                if ht_p == 6 and path_p == "并列":
+                    continue
                 if O[dp, j] <= 0 or C[tp, j] <= 0 or PC[tp, j] <= 0 or np.isnan(prev_vol[tp, j]) or prev_vol[tp, j] <= 0:
                     continue
                 gap_p = O[dp, j] / C[tp, j] - 1.0
@@ -346,7 +437,7 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
                         hit_a = True
                     elif 0.025 - 1e-9 <= gap_p < 0.05 - 1e-9:
                         hit_a = True
-                if (not hit_a) and path_p == "卡位":
+                if (not hit_a) and path_p == "卡位" and ht_p <= 5:
                     if (boards[tp, j] >= ht_p2 - 1) and (int(yizi_cnt[tp, j]) in (1, 2)) and (max_h10_p - int(boards[tp, j]) <= 2):
                         if O[dp, j] < lim_up[dp, j] - 1 and O[dp, j] > lim_dn[dp, j]:
                             hit_a = True
@@ -377,7 +468,12 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
     # Step 2: Screen today (t = T-1) for next session (T+1) open candidates!
     t = T - 1
     ht = int(H_mkt[t])
+    hl = int(H_live[t])
     ht_prev = int(H_mkt[t - 1]) if t > 0 else 0
+    b20_val = None if np.isnan(breadth20[t]) else float(breadth20[t])
+    h5_val = int(h5_days20[t])
+    strong_regime = bool(h5_val >= 8 and b20_val is not None and b20_val >= 0.45)
+
     prev_top_idxs = np.where((boards[t - 1] == ht_prev) & pool_valid[t - 1])[0] if (t > 0 and ht_prev >= 1) else np.array([], dtype=int)
     prev_top_set = set(prev_top_idxs.tolist())
     all_prev_top_valid = (len(prev_top_idxs) > 0) and all(bool(pool_valid[t, idx]) for idx in prev_top_idxs)
@@ -387,9 +483,14 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
     candidates: list[dict] = []
     taken_today: set[int] = set()
 
+    def _std_exit(is_parallel: bool = False) -> str:
+        if strong_regime:
+            return "强市续持：D日封板→持至首次断板日收；未封→次收"
+        return "D日封板→次日开盘卖；未封→次收" if is_parallel else "次日收盘卖（跌停顺延）"
+
     def make_cand(j: int, module: str, role: str, prio: float, kind: str,
                   exit_rule: str, action_note: str, has_struct: bool = False,
-                  industry: str = "") -> dict | None:
+                  industry: str = "", boards_override: int | None = None) -> dict | None:
         c = codes[j]
         close_v = round(int(C[t, j]) / 100.0, 2)
         band = gap_price_band(c, close_v, kind)
@@ -403,13 +504,14 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
             struct_band = gap_price_band(c, close_v, "struct")
         amp_v = (H[t, j] - L[t, j]) / PC[t, j] if PC[t, j] > 0 else 0.0
         vr_v = VOL[t, j] / prev_vol[t, j] if (not np.isnan(prev_vol[t, j]) and prev_vol[t, j] > 0) else 0.0
+        b_cnt = boards_override if boards_override is not None else (int(boards[t - 1, j]) if kind in ("sy", "sy_hi") else int(boards[t, j]))
         return {
             "code": c,
             "name": NAMES[t][j],
             "module": module,
             "role": role,
             "prio": prio,
-            "boards": int(boards[t, j]) if kind != "sy" else int(boards[t - 1, j]),
+            "boards": b_cnt,
             "close": close_v,
             "amount_yi": round(float(AMT[t, j]) / 1e8, 2),
             "amt_pct": round(float(amt_pct[t, j]), 1) if not np.isnan(amt_pct[t, j]) else 0.0,
@@ -427,8 +529,9 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
             "exit_rule": exit_rule,
         }
 
-    # --- Pillar A & A2: Market Highest Board H (2..5) ---
-    if 2 <= ht <= 5:
+    # --- Pillar A / A2 / A6: Market Highest Board H (2..5, or 6 solo in strong_regime) ---
+    h_cap = 6 if strong_regime else 5
+    if 2 <= ht <= h_cap:
         top_idxs = np.where((boards[t] == ht) & pool_valid[t])[0]
         for j in top_idxs:
             if not base_ok[j] or np.isnan(prev_vol[t, j]) or prev_vol[t, j] <= 0:
@@ -439,6 +542,9 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
                 path = "并列胜出" if len(prev_top_idxs) > 1 else "连续"
             else:
                 path = "卡位" if all_prev_top_valid else "独高非卡位"
+
+            if ht == 6 and path == "并列":
+                continue
 
             if path != "卡位":
                 req_pct = 92.0 if path == "并列" else 85.0
@@ -453,7 +559,7 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
             kind = "core" if is_core else "ext"
 
             has_struct = False
-            if path == "卡位":
+            if path == "卡位" and ht <= 5:
                 if (int(boards[t, j]) >= ht_prev - 1) and (int(yizi_cnt[t, j]) in (1, 2)) and (max_h10 - int(boards[t, j]) <= 2):
                     has_struct = True
 
@@ -465,26 +571,57 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
                         f"可盘后挂涨停−1分限价（开盘严格低于限价且非跌停即买）；"
                         f"若开盘落入{'核心 +2.5%~+7%' if is_core else '扩展 +2.5%~<+5%'}区间走卡位主线，否则走结构预选"
                     )
-                    exit_rule = "主线区间且封板→断板次收；结构预选或未封→次收"
+                    exit_rule = (
+                        "主线区间封板→断板次收；结构预选强市封板→断板日收；其余→次收"
+                        if strong_regime
+                        else "主线区间且封板→断板次收；结构预选或未封→次收"
+                    )
                 else:
-                    module = "A · 最高龙（卡位）"
+                    module = "A6 · 强市6板独龙（卡位）" if ht == 6 else "A · 最高龙（卡位）"
                     action_note = "9:25 开盘落入核心区间（+2.5%~+7%）即买" if is_core else "9:25 开盘落入扩展区间（+2.5%~<+5%）即买"
                     exit_rule = "D日封板→断板次收；未封→次收"
             elif path == "并列":
                 prio = 2.0
                 module = "A · 最高龙（并列）"
                 action_note = "9:25 开盘落入核心区间（+2.5%~+7%）即买" if is_core else "9:25 开盘落入扩展区间（+2.5%~<+5%）即买"
-                exit_rule = "D日封板→次日开盘卖；未封→次收"
+                exit_rule = _std_exit(is_parallel=True)
             else:
                 prio = 1.0
-                module = f"A · 最高龙（{path}）"
+                module = f"A6 · 强市6板独龙（{path}）" if ht == 6 else f"A · 最高龙（{path}）"
                 action_note = "9:25 开盘落入核心区间（+2.5%~+7%）即买" if is_core else "9:25 开盘落入扩展区间（+2.5%~<+5%）即买"
-                exit_rule = "次日收盘卖（跌停顺延）"
+                exit_rule = _std_exit()
 
             item = make_cand(int(j), module, path, prio, kind, exit_rule, action_note, has_struct=has_struct)
             if item:
                 candidates.append(item)
                 taken_today.add(int(j))
+
+    # --- Pillar D: Live Turnover Highest Dragon (H_live < H_mkt, 3..6 boards non-yizi) ---
+    if (hl < ht) and (3 <= hl <= 6) and (phases[t] in ("启动", "发酵", "低迷", "冰点")):
+        live_idxs = np.where((boards[t] == hl) & (~is_yizi[t]) & base_ok)[0]
+        for j in live_idxs:
+            j = int(j)
+            if j in taken_today or j in raw_A_prev:
+                continue
+            if np.isnan(amt_pct[t, j]) or amt_pct[t, j] < 90.0 or AMT[t, j] < 6e8:
+                continue
+            if np.isnan(prev_vol[t, j]) or prev_vol[t, j] <= 0:
+                continue
+            amp_v = (H[t, j] - L[t, j]) / PC[t, j]
+            vr_v = VOL[t, j] / prev_vol[t, j]
+            is_core = (amp_v >= 0.07 - 1e-9) and (vr_v >= 1.6 - 1e-9)
+            kind = "core" if is_core else "ext"
+            action_note = (
+                f"顶板 {ht} 板全一字锁死，切入换手活口总龙；9:25 开盘落入"
+                f"{'核心（+2.5%~+7%）' if is_core else '扩展（+2.5%~<+5%）'}即买"
+            )
+            item = make_cand(
+                j, "D · 活口换手总龙", f"活口{hl}板(顶{ht}一字)", 2.5, kind,
+                _std_exit(), action_note, boards_override=hl,
+            )
+            if item:
+                candidates.append(item)
+                taken_today.add(j)
 
     # --- Pillar B: Pure-Causal Capacity Sub-Dragon H-1 Top-1 ---
     if (3 <= ht <= 5) and (phases[t] in ("启动", "发酵", "低迷", "冰点")):
@@ -499,12 +636,12 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
                     is_core = (amp_v >= 0.07 - 1e-9) and (vr_v >= 1.6 - 1e-9)
                     kind = "core" if is_core else "ext"
                     action_note = "9:25 开盘落入核心区间（+2.5%~+7%）即买" if is_core else "9:25 开盘落入扩展区间（+2.5%~<+5%）即买"
-                    item = make_cand(j, "B · 次高容量王 #1", "次高#1", 3.0, kind, "次日收盘卖（跌停顺延）", action_note)
+                    item = make_cand(j, "B · 次高容量王 #1", "次高#1", 3.0, kind, _std_exit(), action_note)
                     if item:
                         candidates.append(item)
                         taken_today.add(j)
 
-    # --- Pillar B2: Shenwan Industry Sub-Dragon (Live sector resonance enhancement) ---
+    # --- Pillar B2: Shenwan Industry Sub-Dragon ---
     if (3 <= ht <= 6) and (phases[t] in ("启动", "发酵")):
         sub_b = ht - 1
         if 2 <= sub_b <= 5:
@@ -532,102 +669,85 @@ def _scan_window(days, matrices, industries, *, include_rs=True):
                     f"建议确认【{hy_nm}（{hy_zt}只涨停）】为当日主线再放行"
                 )
                 item = make_cand(
-                    j, f"B2 · 申万行业次高", f"行业次高·{hy_nm}", 3.5, kind,
-                    "次日收盘卖（跌停顺延）", action_note, industry=f"{hy_nm}({hy})"
+                    j, "B2 · 申万行业次高", f"行业次高·{hy_nm}", 3.5, kind,
+                    _std_exit(), action_note, industry=f"{hy_nm}({hy})",
                 )
                 if item:
                     candidates.append(item)
                     taken_today.add(j)
 
-    # --- Pillar C: Deduplicated Top-Dragon 首阴弱转强 ---
-    if (3 <= ht_prev <= 5) and (t > 0):
+    # --- Pillar C / C2: Deduplicated Top-Dragon 首阴弱转强 (3..5 boards P95/+3..7%; 6..12 boards P90/+2..7%) ---
+    if (3 <= ht_prev <= 12) and (t > 0):
         sy_cands = np.where((boards[t - 1] == ht_prev) & base_ok & (~is_zt[t]) & (~is_dt[t]))[0]
+        is_hi = ht_prev >= 6
+        req_p = 90.0 if is_hi else 95.0
+        kind_c = "sy_hi" if is_hi else "sy"
+        mod_c = "C2 · 超高标首阴" if is_hi else "C · 首阴弱转强"
+        act_c = (
+            "9:25 开盘高开落入超高标弱转强区间（+2.0%~<+7.0%）即买"
+            if is_hi
+            else "9:25 开盘强高开落入弱转强区间（+3.0%~<+7.0%）即买"
+        )
         for j in sy_cands:
             j = int(j)
             if j in taken_today or j in raw_A_prev:
                 continue
-            if np.isnan(amt_pct[t, j]) or amt_pct[t, j] < 95.0 or AMT[t, j] < 6e8:
+            if np.isnan(amt_pct[t, j]) or amt_pct[t, j] < req_p or AMT[t, j] < 6e8:
                 continue
-            action_note = "9:25 开盘强高开落入弱转强区间（+3.0%~<+7.0%）即买"
-            item = make_cand(j, "C · 首阴弱转强", "首阴龙", 4.0, "sy", "次日收盘卖（跌停顺延）", action_note)
+            item = make_cand(j, mod_c, "首阴龙", 4.0, kind_c, _std_exit(), act_c, boards_override=ht_prev)
             if item:
                 candidates.append(item)
                 taken_today.add(j)
+
+    total_amount_yi = round(float(np.nansum(AMT[t, pool_valid[t]])) / 1e8, 0)
+    vol_half_size = bool(vol_threshold_yi > 0 and total_amount_yi < vol_threshold_yi)
+
+    def _v94_tag(module: str, suppressed: bool = False) -> str:
+        m = str(module or "")
+        is_v10_only = m.startswith(("A6", "D ·", "D·", "C2"))
+        if suppressed:
+            return "V10新增/缩量拦截" if is_v10_only else "V9.4有/V10缩量拦截"
+        return "V10新增" if is_v10_only else "V9.4+V10共有"
+
+    vol_suppressed: list[dict] = []
+    if vol_half_size:
+        kept = []
+        for item in candidates:
+            if is_crown_submode(item["module"]):
+                item["v94_tag"] = _v94_tag(item["module"], False)
+                kept.append(item)
+            else:
+                item["v94_tag"] = _v94_tag(item["module"], True)
+                vol_suppressed.append(item)
+        candidates = kept
+    else:
+        for item in candidates:
+            item["v94_tag"] = _v94_tag(item["module"], False)
 
     candidates.sort(key=lambda x: (x["prio"], -x["amount_yi"], x["code"]))
     for rank, item in enumerate(candidates, 1):
         item["rank"] = rank
 
     p_today = pct_lines.get(t, {})
-    result = {
+    return {
         "version": DRAGON_HISTORY["version"],
         "date": day,
         "window_days": T,
         "market_height": ht,
+        "live_height": hl,
         "prev_height": ht_prev,
         "max_height_10d": max_h10,
+        "h5_days20": h5_val,
+        "breadth20": round(b20_val, 4) if b20_val is not None else None,
+        "strong_regime": strong_regime,
         "sentiment_score": round(float(score[t]), 1),
         "sentiment_phase": phases[t],
         "zt_count": int(zt_cnt[t]),
         "dt_count": int(dt_cnt[t]),
-        "total_amount_yi": round(float(np.nansum(AMT[t, pool_valid[t]])) / 1e8, 0),
+        "total_amount_yi": total_amount_yi,
+        "vol_half_size": vol_half_size,
+        "vol_suppressed": vol_suppressed,
         "amt_thresholds_yi": {k: round(v / 1e8, 2) for k, v in p_today.items()},
         "prev_raw_a": sorted(codes[j] for j in raw_A_prev),
         "candidates": candidates,
     }
-    if include_rs:
-        # Only replay prefixes in the current streak. Never use the next session after T.
-        def previous_plan(idx):
-            prefix = (codes, *(a[:idx+1] for a in matrices[1:]))
-            return _scan_window(days[:idx+1], prefix, industries, include_rs=False)["candidates"]
-
-        try:
-            result["rs"] = _rs_watch(matrices, pool_valid, boards, H_mkt, amt_pct, amt20,
-                                     lim_up, lim_dn, previous_plan)
-        except Exception:
-            logging.exception("R/S 附录待核验，保留龙空龙主线")
-            result["rs"] = {"status": "pending", "candidates": []}
-    return result
-
-
-def _rs_watch(matrices, valid, boards, heights, pct, avg, upper, lower, previous_plan):
-    """Return a separate watchlist. No next-day opening or intraday data is used."""
-    codes, op, high, _, close, pc, amount, _, st, names = matrices
-    t = len(close) - 1
-    if t < 62 or not valid[t].any() or not np.isfinite(pct[t-1]).any():
-        return {"status": "pending", "candidates": []}
-    mask = (valid[t] & (close[t] >= 300) & (avg[t] >= 3e7)
-            & (lower[t] < close[t]) & (close[t] < pc[t])
-            & (boards[t-1] >= 3) & (amount[t-1] >= 6e8) & (pct[t-1] >= 90))
-    qualified = np.flatnonzero(mask)
-    hits = set()
-    if len(qualified):
-        start = t - int(boards[t-1, qualified].max())
-        by_code = {codes[j]: j for j in qualified}
-        for idx in range(start, t):
-            for row in previous_plan(idx):
-                j = by_code.get(row["code"])
-                if j is None or idx < t - boards[t-1, j]:
-                    continue
-                if st[idx+1, j] or pc[idx+1, j] != close[idx, j]:
-                    continue
-                price = op[idx+1, j]
-                if (row["min_fen"] <= price <= row["max_fen"]
-                        or (row["has_struct"] and row["struct_min_fen"] <= price <= row["struct_max_fen"])):
-                    hits.add(j)
-    rows = []
-    for j in sorted(qualified, key=lambda j: (-int(boards[t-1, j]), -amount[t-1, j], codes[j])):
-        if j in hits:
-            continue
-        height = int(boards[t-1, j])
-        top = height == int(heights[t-1])
-        ref = int(close[t, j])
-        lo, hi = (1000, 1025) if top else (1025, 1050)
-        rows.append(dict(code=codes[j], name=names[t][j], group="R" if top else "S",
-                         height=height, amount_yi=round(float(amount[t-1, j])/1e8, 2),
-                         amount_pct=round(float(pct[t-1, j]), 1), close_fen=ref,
-                         change_pct=round(100*(ref/int(pc[t, j])-1), 2),
-                         touch=bool(high[t, j] == upper[t, j]),
-                         min_fen=(ref*lo+999)//1000, max_fen=(ref*hi-1)//1000,
-                         step_pct=3 if top else 1))
-    return {"status": "ok", "candidates": rows}

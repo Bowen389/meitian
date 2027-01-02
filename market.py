@@ -187,9 +187,9 @@ def package(day, broad=False):
     return path
 
 
-def bars(day):
+def bars(day, broad=False):
     result = {}
-    with package(day).open(encoding="utf-8-sig",newline="") as f:
+    with package(day, broad=broad).open(encoding="utf-8-sig",newline="") as f:
         for row in csv.DictReader(f):
             code = row["code"]
             if row["date"]!=day or code in result:

@@ -77,8 +77,33 @@ class History:
         return dict(previous_breadth=prev,breadth=today,phase=mode,universe=len(self.valid),candidates=picks)
 
 
+def brake_status(closed_rets):
+    """Trailing-10 closed-trade self-brake (zero lookahead).
+
+    When trailing 10 strictly closed paper trades have mean < 0%, real trading sleeps
+    (virtual paper ledger continues running to detect recovery back to >= 0%).
+    """
+    window = list(closed_rets or [])[-10:]
+    n = len(window)
+    mean = (sum(float(r) for _, r in window) / n) if n else None
+    sleeping = bool(n >= 10 and mean is not None and mean < 0.0)
+    return dict(
+        window=10,
+        count=n,
+        mean=(round(mean, 6) if mean is not None else None),
+        allow=not sleeping,
+        is_sleeping=sleeping,
+        state=(
+            "🔴 自刹车休眠（近10笔均值<0，实盘停手仅虚拟跟踪）"
+            if sleeping
+            else ("🟢 开启（建议 ≤10% 轻仓）" if n >= 10 else f"🟢 开启（近{n}/10笔积累中 · 建议 ≤10% 轻仓）")
+        ),
+    )
+
+
 def advance(previous, day, quotes, screen):
-    account = deepcopy(previous["account"]) if previous else dict(cash=200000.,positions={})
+    account = deepcopy(previous["account"]) if previous else dict(cash=200000.,positions={},closed_rets=[])
+    account.setdefault("closed_rets", [])
     held = account["positions"]
     buys, exits = [], []
     for row in (previous or {}).get("opening_plan", []):
@@ -107,15 +132,18 @@ def advance(previous, day, quotes, screen):
         if p["age"]>=2 and q.close>q.down:
             proceeds = p["value"]*.9992
             account["cash"] += proceeds
+            net = proceeds/p["cost"]-1
             exits.append(dict(code=c,name=p["name"],buy=p["buy"],close_fen=q.close,
-                              pnl=proceeds-p["cost"],net=proceeds/p["cost"]-1))
+                              pnl=proceeds-p["cost"],net=net))
+            account["closed_rets"].append([day, round(net, 6)])
             del held[c]
+    account["closed_rets"] = account["closed_rets"][-10:]
     account["equity"] = account["cash"]+sum(p["value"] for p in held.values())
     slots = min(2,4-len(held))
     plan = [p for p in screen["candidates"] if p["code"] not in held
             and p["min_fen"]<=p["max_fen"]] if slots else []
     return dict(date=day,account=account,capacity=slots,buys=buys,exits=exits,
-                opening_plan=plan,**screen)
+                brake10=brake_status(account["closed_rets"]),opening_plan=plan,**screen)
 
 
 def scan(cal, day, previous):
@@ -141,8 +169,14 @@ def section(v, table):
     if v.get("retry_pending"):
         lines += ["> 本次复核未完成，以下为同日上次成功结果。",""]
     acc = v["account"]
-    lines += [f'主板上涨广度 {v["previous_breadth"]:.2%} → {v["breadth"]:.2%}（{v["universe"]} 只） · **{v["phase"]}** · 次日最多新增 {v["capacity"]} 只。',
-              "", "首次普跌看乖离 ≥6% 且 Z≥0.75，连续普跌看 Z≥2。原版优先，乖离和窗口补位只放宽一项。",""]
+    brk = v.get("brake10") or brake_status(acc.get("closed_rets"))
+    brk_mean = f' · 近{brk["count"]}笔均值 {brk["mean"]:+.2%}' if brk.get("mean") is not None else ""
+    lines += [
+        f'> 自刹车状态（近 10 笔闭环均值）：**{brk["state"]}**{brk_mean}',
+        "",
+        f'主板上涨广度 {v["previous_breadth"]:.2%} → {v["breadth"]:.2%}（{v["universe"]} 只） · **{v["phase"]}** · 次日最多新增 {v["capacity"]} 只。',
+        "", "首次普跌看乖离 ≥6% 且 Z≥0.75，连续普跌看 Z≥2。原版优先，乖离和窗口补位只放宽一项。建议独立轻仓（≤10%），近 10 笔均值转负时实盘自动休眠。","",
+    ]
     if v["opening_plan"]:
         lines += table(["顺位","代码 / 名称","来源","20 / 22日涨停","负乖离","Z","成交额（亿）","收盘","次日开盘范围（元）"],
             [[i,p["code"]+" "+p["name"],p["source"],f'{p["boards20"]} / {p["boards22"]}',
